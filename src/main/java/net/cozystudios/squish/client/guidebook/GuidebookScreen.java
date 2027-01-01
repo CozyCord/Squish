@@ -1,5 +1,6 @@
 package net.cozystudios.squish.client.guidebook;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.cozystudios.squish.client.gui.GuiCanvas;
 import net.cozystudios.squish.util.GameCompat;
 import net.cozystudios.squish.util.SquishId;
@@ -44,10 +45,6 @@ public class GuidebookScreen extends Screen {
     private static final int CONTENTS_STEP = 17;
     private static final int CONTENTS_ROWS = 7;
     private static final int SCROLL_TOP = 139;
-    private static final int KEY_RIGHT = 262;
-    private static final int KEY_LEFT = 263;
-    private static final int KEY_DOWN = 264;
-    private static final int KEY_UP = 265;
 
     private static int lastSpread;
 
@@ -110,7 +107,7 @@ public class GuidebookScreen extends Screen {
     //? if >=1.21.9 {
     /*@Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        return event.button() == 0 && this.click(event.x(), event.y()) || super.mouseClicked(event, doubled);
+        return event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.click(event.x(), event.y()) || super.mouseClicked(event, doubled);
     }
 
     @Override
@@ -120,7 +117,7 @@ public class GuidebookScreen extends Screen {
     *///?} else {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return button == 0 && this.click(mouseX, mouseY) || super.mouseClicked(mouseX, mouseY, button);
+        return button == InputConstants.MOUSE_BUTTON_LEFT && this.click(mouseX, mouseY) || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -142,10 +139,10 @@ public class GuidebookScreen extends Screen {
     }
 
     private boolean press(int key) {
-        if (this.spread == 0 && key == KEY_DOWN) return this.scrollTo(this.scroll + 1);
-        if (this.spread == 0 && key == KEY_UP) return this.scrollTo(this.scroll - 1);
-        if (key == KEY_RIGHT) return this.turnTo(this.spread + 1);
-        return key == KEY_LEFT && this.turnTo(this.spread - 1);
+        if (this.spread == 0 && key == InputConstants.KEY_DOWN) return this.scrollTo(this.scroll + 1);
+        if (this.spread == 0 && key == InputConstants.KEY_UP) return this.scrollTo(this.scroll - 1);
+        if (key == InputConstants.KEY_RIGHT) return this.turnTo(this.spread + 1);
+        return key == InputConstants.KEY_LEFT && this.turnTo(this.spread - 1);
     }
 
     private boolean click(double mouseX, double mouseY) {
