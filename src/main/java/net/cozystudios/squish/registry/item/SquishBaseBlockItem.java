@@ -1,20 +1,18 @@
 package net.cozystudios.squish.registry.item;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 public class SquishBaseBlockItem extends BlockItem {
-    public SquishBaseBlockItem(Block block, Settings settings) {
+
+    public SquishBaseBlockItem(Block block, Properties settings) {
         super(block, settings);
     }
 
-    //? if >1.20.4 {
-    /*@Override
-    public Text getName(ItemStack stack) {
-        Text original = super.getName(stack);
-        return SquishBaseItem.applySquishStyle(original);
+    @Override
+    public Component getName(ItemStack stack) {
+        return SquishBaseItem.applySquishStyle(super.getName(stack));
     }
-    *///?}
 }

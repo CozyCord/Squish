@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "squish:block/baby_wither_skull",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "squish:block/baby_wither_skull"
+    },
+    "facing=south": {
+      "model": "squish:block/baby_wither_skull",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "squish:block/baby_wither_skull",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dragon_breath",
+    "squish:squish_essence"
+  ],
+  "result": {
+    "id": "squish:dragon_essence"
+  }
+}

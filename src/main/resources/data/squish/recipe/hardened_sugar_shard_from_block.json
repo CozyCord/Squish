@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "squish:hardened_sugar"
+  ],
+  "result": {
+    "id": "squish:hardened_sugar_shard",
+    "count": 4
+  }
+}

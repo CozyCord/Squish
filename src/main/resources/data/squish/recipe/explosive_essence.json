@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gunpowder",
+    "squish:squish_essence"
+  ],
+  "result": {
+    "id": "squish:explosive_essence"
+  }
+}

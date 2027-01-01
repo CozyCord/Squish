@@ -1,98 +1,58 @@
+//? if <1.21.2 {
 package net.cozystudios.squish.mixin.entity;
 
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
 import net.cozystudios.squish.util.Squishable;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.passive.DolphinEntity;
-import net.minecraft.entity.mob.WaterCreatureEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(DolphinEntity.class)
-public abstract class DolphinEntitySquishMixin extends WaterCreatureEntity implements Squishable {
-
+@Mixin(Dolphin.class)
+public abstract class DolphinEntitySquishMixin extends WaterAnimal implements Squishable {
     @Unique
-    private static final TrackedData<Boolean> SQUISH_PERMA_BABY = DataTracker.registerData(DolphinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SQUISH_PERMA_BABY = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
 
-    protected DolphinEntitySquishMixin(EntityType<? extends WaterCreatureEntity> type, World world) {
+    protected DolphinEntitySquishMixin(EntityType<? extends WaterAnimal> type, Level world) {
         super(type, world);
     }
 
-    //? if <=1.20.4 {
-    @Inject(method = "initDataTracker", at = @At("TAIL"))
-    private void squish$initDataTracker(CallbackInfo ci) {
-        this.dataTracker.startTracking(SQUISH_PERMA_BABY, false);
-    }
-    //?} else {
-    /*@Inject(method = "initDataTracker", at = @At("TAIL"))
-    private void squish$initDataTracker(DataTracker.Builder builder, CallbackInfo ci) {
-        builder.add(SQUISH_PERMA_BABY, false);
-    }
-    *///?}
-
-    @Inject(method = "writeCustomDataToNbt", at = @At("RETURN"))
-    private void squish$writeNbt(NbtCompound nbt, CallbackInfo ci) {
-        nbt.putBoolean("SquishPermaBaby", this.dataTracker.get(SQUISH_PERMA_BABY));
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void squish$defineData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(SQUISH_PERMA_BABY, false);
     }
 
-    @Inject(method = "readCustomDataFromNbt", at = @At("RETURN"))
-    private void squish$readNbt(NbtCompound nbt, CallbackInfo ci) {
-        if (nbt.contains("SquishPermaBaby")) {
-            this.dataTracker.set(SQUISH_PERMA_BABY, nbt.getBoolean("SquishPermaBaby"));
-        }
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void squish$save(CompoundTag nbt, CallbackInfo ci) {
+        nbt.putBoolean("SquishPermaBaby", this.squish$isSquished());
     }
 
-    @Inject(method = "interactMob", at = @At("HEAD"), cancellable = true)
-    private void squish$onInteract(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
-        ItemStack held = player.getStackInHand(hand);
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void squish$load(CompoundTag nbt, CallbackInfo ci) {
+        this.squish$setSquished(nbt.getBoolean("SquishPermaBaby"));
+    }
 
-        if (held.isOf(RegistryHelper.BITTER_CANDY) && player.isSneaking()) {
-            if (this.squish$isSquished()) {
-                World world = this.getWorld();
-                if (!world.isClient) {
-                    this.squish$setSquished(false);
-
-                    ServerWorld server = (ServerWorld) world;
-                    server.playSound(null, this.getBlockPos(),
-                            SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.NEUTRAL,
-                            1.0F, 0.8F);
-                    server.spawnParticles(ParticleTypes.SMOKE,
-                            this.getX(), this.getBodyY(0.5), this.getZ(),
-                            20, 0.3, 0.3, 0.3, 0.02);
-
-                    if (!player.getAbilities().creativeMode) {
-                        held.decrement(1);
-                    }
-                }
-                cir.setReturnValue(ActionResult.SUCCESS);
-            }
-        }
+    @Override
+    public boolean squish$isSquishData(EntityDataAccessor<?> data) {
+        return SQUISH_PERMA_BABY.equals(data);
     }
 
     @Override
     public boolean squish$isSquished() {
-        return this.dataTracker.get(SQUISH_PERMA_BABY);
+        return this.entityData.get(SQUISH_PERMA_BABY);
     }
 
     @Override
     public void squish$setSquished(boolean squished) {
-        this.dataTracker.set(SQUISH_PERMA_BABY, squished);
+        this.entityData.set(SQUISH_PERMA_BABY, squished);
     }
 }
+//?}

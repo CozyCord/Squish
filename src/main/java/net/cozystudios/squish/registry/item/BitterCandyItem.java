@@ -4,254 +4,190 @@ import net.cozystudios.squish.registry.entity.BabyCreeperEntity;
 import net.cozystudios.squish.registry.entity.BabyEndermanEntity;
 import net.cozystudios.squish.registry.entity.BabyIronGolemEntity;
 import net.cozystudios.squish.registry.entity.BabySkeletonEntity;
+import net.cozystudios.squish.registry.entity.BabyWardenEntity;
+import net.cozystudios.squish.registry.entity.BabyWitherEntity;
+import net.cozystudios.squish.registry.entity.companion.FlyingCompanionEntity;
+import net.cozystudios.squish.util.CandyTargeting;
+import net.cozystudios.squish.util.GameCompat;
+import net.cozystudios.squish.util.MobSwap;
+import net.cozystudios.squish.util.SquishBabies;
 import net.cozystudios.squish.util.Squishable;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.EndermanEntity;
-import net.minecraft.entity.mob.SkeletonEntity;
-import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-
-import java.util.List;
+import net.cozystudios.squish.util.WardenHeart;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+//? if >=26.2 {
+/*import net.minecraft.world.entity.EntityTypes;
+*///?}
 
 public class BitterCandyItem extends SquishBaseItem {
-    public BitterCandyItem(Settings settings) {
+    public BitterCandyItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        if (!world.isClient && user instanceof PlayerEntity player) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 100, 0));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 0));
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        if (!world.isClientSide() && user instanceof Player player) {
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.HARM, 1, 0));
         }
-        return super.finishUsing(stack, world, user);
+        return super.finishUsingItem(stack, world, user);
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    protected InteractionResult onUse(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
 
-        if (!user.isSneaking()) {
-            user.setCurrentHand(hand);
-            return TypedActionResult.consume(stack);
+        if (!user.isShiftKeyDown()) {
+            user.startUsingItem(hand);
+            return InteractionResult.CONSUME;
         }
 
-        if (world.isClient) {
-            return TypedActionResult.pass(stack);
+        if (world.isClientSide()) {
+            return InteractionResult.PASS;
         }
 
-        Vec3d lookVec = user.getRotationVec(1.0F);
-        Box searchBox = user.getBoundingBox().stretch(lookVec.multiply(3.5D)).expand(1.0D);
-
-        List<LivingEntity> entities = world.getEntitiesByClass(
-                LivingEntity.class,
-                searchBox,
-                e -> e.isAlive() && (
-                        (e instanceof Squishable s && s.squish$isSquished()) ||
-                        e instanceof BabyCreeperEntity ||
-                        e instanceof BabyIronGolemEntity ||
-                        e instanceof BabyEndermanEntity ||
-                        e instanceof BabySkeletonEntity
-                )
-        );
-
-        LivingEntity closest = null;
-        double closestDistSq = 3.5D * 3.5D;
-
-        for (LivingEntity e : entities) {
-            double distSq = e.squaredDistanceTo(user);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closest = e;
-            }
-        }
-
+        LivingEntity closest = CandyTargeting.find(user, e -> e instanceof Squishable s && s.squish$isSquished() || SquishBabies.isBaby(e));
         if (closest != null) {
-            ActionResult result = applyUnsquish(user, closest, stack);
-            if (result.isAccepted()) {
-                return TypedActionResult.success(stack);
+            InteractionResult result = applyUnsquish(user, closest, stack);
+            if (result.consumesAction()) {
+                return InteractionResult.SUCCESS;
             }
         }
 
-        return TypedActionResult.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
-    public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        if (!user.isSneaking()) {
-            return ActionResult.PASS;
+    public InteractionResult interactLivingEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
+        if (!user.isShiftKeyDown()) {
+            return InteractionResult.PASS;
         }
 
-        ActionResult result = applyUnsquish(user, entity, stack);
-        return (result == ActionResult.SUCCESS || result == ActionResult.FAIL) ? ActionResult.SUCCESS : ActionResult.PASS;
+        InteractionResult result = applyUnsquish(user, entity, stack);
+        return result == InteractionResult.PASS ? InteractionResult.PASS : InteractionResult.SUCCESS;
     }
 
-    private ActionResult applyUnsquish(PlayerEntity user, LivingEntity entity, ItemStack stack) {
-        World world = user.getWorld();
+    private InteractionResult applyUnsquish(Player user, LivingEntity entity, ItemStack stack) {
+        if (user.isSpectator() || !entity.isAlive()) return InteractionResult.PASS;
 
-        if (entity instanceof BabyCreeperEntity babyCreeper) {
-            if (!world.isClient) {
-                CreeperEntity creeper = EntityType.CREEPER.create(world);
-                if (creeper == null) return ActionResult.FAIL;
+        Level world = user.level();
 
-                creeper.refreshPositionAndAngles(babyCreeper.getX(), babyCreeper.getY(), babyCreeper.getZ(),
-                        babyCreeper.getYaw(), babyCreeper.getPitch());
-                creeper.setBodyYaw(babyCreeper.getBodyYaw());
-                creeper.setHeadYaw(babyCreeper.getHeadYaw());
+        if (entity instanceof BabyWardenEntity babyWarden) {
+            if (babyWarden.isEmerging() || babyWarden.isTame() && !babyWarden.isOwnedBy(user)) return InteractionResult.PASS;
 
-                if (babyCreeper.hasCustomName()) {
-                    creeper.setCustomName(babyCreeper.getCustomName());
-                    creeper.setCustomNameVisible(babyCreeper.isCustomNameVisible());
+            if (!world.isClientSide()) {
+                WardenHeart.drop(babyWarden);
+                babyWarden.discard();
+
+                playUnsquishEffects(world, babyWarden.getX(), babyWarden.getY(), babyWarden.getZ());
+                world.playSound(null, babyWarden.getX(), babyWarden.getY(), babyWarden.getZ(),
+                        SoundEvents.WARDEN_HEARTBEAT, SoundSource.NEUTRAL, 1.0F, 1.5F);
+                if (world instanceof ServerLevel serverWorld) {
+                    serverWorld.sendParticles(ParticleTypes.SCULK_SOUL,
+                            babyWarden.getX(), babyWarden.getY(0.5), babyWarden.getZ(),
+                            8, 0.3, 0.3, 0.3, 0.03);
                 }
 
-                world.spawnEntity(creeper);
-                babyCreeper.discard();
-
-                playUnsquishEffects(world, creeper.getX(), creeper.getY(), creeper.getZ());
-
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
-                }
+                stack.consume(1, user);
             }
-            return ActionResult.success(world.isClient);
+            return GameCompat.success(world);
         }
 
-        if (entity instanceof BabyIronGolemEntity babyGolem) {
-            if (!world.isClient) {
-                IronGolemEntity golem = EntityType.IRON_GOLEM.create(world);
-                if (golem == null) return ActionResult.FAIL;
+        if (entity instanceof FlyingCompanionEntity companion) {
+            if (companion.isHatching() || companion.isTame() && !companion.isOwnedBy(user)) return InteractionResult.PASS;
 
-                golem.refreshPositionAndAngles(babyGolem.getX(), babyGolem.getY(), babyGolem.getZ(),
-                        babyGolem.getYaw(), babyGolem.getPitch());
-                golem.setBodyYaw(babyGolem.getBodyYaw());
-                golem.setHeadYaw(babyGolem.getHeadYaw());
+            if (!world.isClientSide()) {
+                companion.dropKeepsake();
+                companion.discard();
 
-                if (babyGolem.hasCustomName()) {
-                    golem.setCustomName(babyGolem.getCustomName());
-                    golem.setCustomNameVisible(babyGolem.isCustomNameVisible());
+                playUnsquishEffects(world, companion.getX(), companion.getY(), companion.getZ());
+                if (world instanceof ServerLevel serverWorld) {
+                    serverWorld.sendParticles(companion instanceof BabyWitherEntity ? ParticleTypes.SOUL : GameCompat.DRAGON_BREATH,
+                            companion.getX(), companion.getY(0.5), companion.getZ(),
+                            20, 0.3, 0.3, 0.3, 0.03);
                 }
 
-                world.spawnEntity(golem);
-                babyGolem.discard();
-
-                playUnsquishEffects(world, golem.getX(), golem.getY(), golem.getZ());
-
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
-                }
+                stack.consume(1, user);
             }
-            return ActionResult.success(world.isClient);
+            return GameCompat.success(world);
         }
 
-        if (entity instanceof BabyEndermanEntity babyEnderman) {
-            if (!world.isClient) {
-                EndermanEntity enderman = EntityType.ENDERMAN.create(world);
-                if (enderman == null) return ActionResult.FAIL;
-
-                enderman.refreshPositionAndAngles(babyEnderman.getX(), babyEnderman.getY(), babyEnderman.getZ(),
-                        babyEnderman.getYaw(), babyEnderman.getPitch());
-                enderman.setBodyYaw(babyEnderman.getBodyYaw());
-                enderman.setHeadYaw(babyEnderman.getHeadYaw());
-
-                if (babyEnderman.hasCustomName()) {
-                    enderman.setCustomName(babyEnderman.getCustomName());
-                    enderman.setCustomNameVisible(babyEnderman.isCustomNameVisible());
-                }
-
-                world.spawnEntity(enderman);
-                babyEnderman.discard();
-
-                playUnsquishEffects(world, enderman.getX(), enderman.getY(), enderman.getZ());
-
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
-                }
-            }
-            return ActionResult.success(world.isClient);
+        if (entity instanceof TamableAnimal pet && pet.isTame() && !pet.isOwnedBy(user) && grownType(pet) != null) {
+            return InteractionResult.PASS;
         }
 
-        if (entity instanceof BabySkeletonEntity babySkeleton) {
-            if (!world.isClient) {
-                SkeletonEntity skeleton = EntityType.SKELETON.create(world);
-                if (skeleton == null) return ActionResult.FAIL;
+        EntityType<? extends Mob> grownType = grownType(entity);
+        if (grownType != null) {
+            if (!world.isClientSide()) {
+                Mob grown = GameCompat.create(grownType, world);
+                if (grown == null) return InteractionResult.FAIL;
 
-                skeleton.refreshPositionAndAngles(babySkeleton.getX(), babySkeleton.getY(), babySkeleton.getZ(),
-                        babySkeleton.getYaw(), babySkeleton.getPitch());
-                skeleton.setBodyYaw(babySkeleton.getBodyYaw());
-                skeleton.setHeadYaw(babySkeleton.getHeadYaw());
-
-                if (babySkeleton.hasCustomName()) {
-                    skeleton.setCustomName(babySkeleton.getCustomName());
-                    skeleton.setCustomNameVisible(babySkeleton.isCustomNameVisible());
+                if (grown instanceof IronGolem golem && entity instanceof BabyIronGolemEntity babyGolem) {
+                    golem.setPlayerCreated(babyGolem.isPlayerCreated() || babyGolem.isTame());
                 }
 
-                world.spawnEntity(skeleton);
-                babySkeleton.discard();
+                if (grown instanceof Skeleton) grown.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 
-                playUnsquishEffects(world, skeleton.getX(), skeleton.getY(), skeleton.getZ());
+                MobSwap.replace((Mob) entity, grown);
+                playUnsquishEffects(world, grown.getX(), grown.getY(), grown.getZ());
 
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
-                }
+                stack.consume(1, user);
             }
-            return ActionResult.success(world.isClient);
-        }
-
-        if (entity instanceof AnimalEntity animal && animal instanceof Squishable squishable) {
-            if (squishable.squish$isSquished()) {
-                if (!world.isClient) {
-                    squishable.squish$setSquished(false);
-                    animal.setBreedingAge(0);
-
-                    playUnsquishEffects(world, animal.getX(), animal.getY(), animal.getZ());
-
-                    if (!user.getAbilities().creativeMode) {
-                        stack.decrement(1);
-                    }
-                }
-                return ActionResult.success(world.isClient);
-            }
+            return GameCompat.success(world);
         }
 
         if (entity instanceof Squishable squishable && squishable.squish$isSquished()) {
-            if (!world.isClient) {
+            if (!world.isClientSide()) {
                 squishable.squish$setSquished(false);
-
-                playUnsquishEffects(world, entity.getX(), entity.getY(), entity.getZ());
-
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
+                if (entity instanceof AgeableMob ageable) {
+                    squishable.squish$setUnsquishing(true);
+                    ageable.setAge(0);
+                    squishable.squish$setUnsquishing(false);
                 }
+                playUnsquishEffects(world, entity.getX(), entity.getY(), entity.getZ());
+                stack.consume(1, user);
             }
-            return ActionResult.success(world.isClient);
+            return GameCompat.success(world);
         }
 
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 
-    private void playUnsquishEffects(World world, double x, double y, double z) {
+    @Nullable
+    private static EntityType<? extends Mob> grownType(LivingEntity entity) {
+        if (entity instanceof BabyCreeperEntity) return EntityType.CREEPER;
+        if (entity instanceof BabyIronGolemEntity) return EntityType.IRON_GOLEM;
+        if (entity instanceof BabyEndermanEntity) return EntityType.ENDERMAN;
+        if (entity instanceof BabySkeletonEntity) return EntityType.SKELETON;
+        return null;
+    }
+
+    private void playUnsquishEffects(Level world, double x, double y, double z) {
         world.playSound(null, x, y, z,
-                SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.NEUTRAL,
+                GameCompat.AMETHYST_BLOCK_BREAK, SoundSource.NEUTRAL,
                 1.0F, 0.8F);
 
-        if (world instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(ParticleTypes.SMOKE,
+        if (world instanceof ServerLevel serverWorld) {
+            serverWorld.sendParticles(ParticleTypes.SMOKE,
                     x, y + 0.5, z,
                     20, 0.3, 0.3, 0.3, 0.02);
         }

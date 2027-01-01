@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "squish:squish_essence"
+    }
+  ],
+  "result": {
+    "id": "squish:skelly_essence"
+  }
+}

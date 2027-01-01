@@ -1,40 +1,42 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "net.cozystudios.squish.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "brewing.BrewingRecipeRegistryMixin",
+    "accessor.MobEntityAccessor",
+    "accessor.ServerGamePacketListenerImplAccessor",
+    "block.ExplodingBedMixin",
     "brewing.BrewingStandBlockEntityMixin",
-    "entity.AbstractDonkeyEntitySquishMixin",
-    "entity.AbstractHorseEntitySquishMixin",
-    "entity.AnimalEntitySquishMixin",
-    "entity.DolphinEntitySquishMixin",
-    "entity.GlowSquidEntitySquishMixin",
-    "entity.HorseEntitySquishMixin",
+    "entity.AxolotlEntityMixin",
+    "entity.BossFightMixin",
+    "entity.EndCrystalEntityMixin",
+    "entity.EnderDragonEntityMixin",
+    "entity.DragonFightAccessor",
+    "entity.EntityMixin",
     "entity.LivingEntityMixin",
+    "entity.MobEntityMixin",
     "entity.PassiveEntitySquishMixin",
+    "entity.PlayerCompanionsMixin",
     "entity.PlayerEntityMixin",
-    "entity.SquidEntitySquishMixin",
+    "entity.ServerPlayerEntityMixin",
+    "entity.TamableAnimalMixin",
     "entity.TurtleEntitySquishMixin",
+    "entity.WardenEntityMixin",
     "sound.CatEntitySoundMixin",
     "sound.ChickenEntitySoundMixin",
     "sound.HorseEntitySoundMixin",
     "sound.PigEntitySoundMixin",
     "sound.TurtleEntitySoundMixin",
-    "sound.WolfEntitySoundMixin"
+    "sound.WolfEntitySoundMixin"${versioned}
+  ],
+  "client": [
+    "client.CreativeInventoryScreenMixin"${versionedClient}
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "overwrites": {
     "requireAnnotations": true
-  },
-  "client": [
-    "accessor.CreativeInventoryScreenAccessor",
-    "accessor.HandledScreenAccessor",
-    "client.CreativeInventoryScreenMixin",
-    "client.InGameHudMixin",
-    "compat.PatchouliJeiKeybindCrashFixMixin",
-    "compat.PatchouliHideEntryIndexMixin"
-  ]
+  }
 }

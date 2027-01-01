@@ -1,61 +1,58 @@
+//? if <1.21.2 {
 package net.cozystudios.squish.mixin.entity;
 
 import net.cozystudios.squish.util.Squishable;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.passive.GlowSquidEntity;
-import net.minecraft.entity.passive.SquidEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.GlowSquid;
+import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(GlowSquidEntity.class)
-public abstract class GlowSquidEntitySquishMixin extends SquidEntity implements Squishable {
-
+@Mixin(GlowSquid.class)
+public abstract class GlowSquidEntitySquishMixin extends Squid implements Squishable {
     @Unique
-    private static final TrackedData<Boolean> SQUISH_PERMA_BABY = DataTracker.registerData(GlowSquidEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SQUISH_PERMA_BABY = SynchedEntityData.defineId(GlowSquid.class, EntityDataSerializers.BOOLEAN);
 
-    protected GlowSquidEntitySquishMixin(EntityType<? extends SquidEntity> type, World world) {
+    protected GlowSquidEntitySquishMixin(EntityType<? extends Squid> type, Level world) {
         super(type, world);
     }
 
-    //? if <=1.20.4 {
-    @Inject(method = "initDataTracker", at = @At("TAIL"))
-    private void squish$initDataTracker(CallbackInfo ci) {
-        this.dataTracker.startTracking(SQUISH_PERMA_BABY, false);
-    }
-    //?} else {
-    /*@Inject(method = "initDataTracker", at = @At("TAIL"))
-    private void squish$initDataTracker(DataTracker.Builder builder, CallbackInfo ci) {
-        builder.add(SQUISH_PERMA_BABY, false);
-    }
-    *///?}
-
-    @Inject(method = "writeCustomDataToNbt", at = @At("RETURN"))
-    private void squish$writeNbt(NbtCompound nbt, CallbackInfo ci) {
-        nbt.putBoolean("SquishPermaBaby", this.dataTracker.get(SQUISH_PERMA_BABY));
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void squish$defineData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(SQUISH_PERMA_BABY, false);
     }
 
-    @Inject(method = "readCustomDataFromNbt", at = @At("RETURN"))
-    private void squish$readNbt(NbtCompound nbt, CallbackInfo ci) {
-        if (nbt.contains("SquishPermaBaby")) {
-            this.dataTracker.set(SQUISH_PERMA_BABY, nbt.getBoolean("SquishPermaBaby"));
-        }
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void squish$save(CompoundTag nbt, CallbackInfo ci) {
+        nbt.putBoolean("SquishPermaBaby", this.squish$isSquished());
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void squish$load(CompoundTag nbt, CallbackInfo ci) {
+        this.squish$setSquished(nbt.getBoolean("SquishPermaBaby"));
+    }
+
+    @Override
+    public boolean squish$isSquishData(EntityDataAccessor<?> data) {
+        return SQUISH_PERMA_BABY.equals(data);
     }
 
     @Override
     public boolean squish$isSquished() {
-        return this.dataTracker.get(SQUISH_PERMA_BABY);
+        return this.entityData.get(SQUISH_PERMA_BABY);
     }
 
     @Override
     public void squish$setSquished(boolean squished) {
-        this.dataTracker.set(SQUISH_PERMA_BABY, squished);
+        this.entityData.set(SQUISH_PERMA_BABY, squished);
     }
 }
+//?}

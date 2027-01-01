@@ -1,46 +1,67 @@
 package net.cozystudios.squish.mixin.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.cozystudios.squish.mixin.accessor.CreativeInventoryScreenAccessor;
-import net.cozystudios.squish.mixin.accessor.HandledScreenAccessor;
+import net.cozystudios.squish.client.gui.GuiCanvas;
 import net.cozystudios.squish.util.SquishId;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.CreativeModeTab;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(CreativeInventoryScreen.class)
-public abstract class CreativeInventoryScreenMixin {
+@Mixin(CreativeModeInventoryScreen.class)
+public abstract class CreativeInventoryScreenMixin extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
+    @Unique
+    private static final ResourceLocation SQUISH_GROUP = SquishId.of("squish_group");
+    @Unique
+    private static final ResourceLocation SQUISH_GUI = SquishId.of("textures/gui/squish_creative.png");
+    @Unique
+    private static final ResourceLocation SQUISH_BADGE = SquishId.of("textures/gui/tooltip_badges/squish_badge.png");
+
+    @Shadow
+    private static CreativeModeTab selectedTab;
+
+    protected CreativeInventoryScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+    }
 
     @Unique
-    private static final Identifier SQUISH_GUI =
-            SquishId.of("squish", "textures/gui/squish_creative.png");
+    private static boolean squish$isSelected() {
+        return selectedTab != null && SQUISH_GROUP.equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(selectedTab));
+    }
 
-    @Inject(
-            method = "drawBackground(Lnet/minecraft/client/gui/DrawContext;FII)V",
-            at = @At("TAIL")
-    )
-    private void squish$drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY, CallbackInfo ci) {
-        ItemGroup selected = CreativeInventoryScreenAccessor.getSelectedTab();
-        if (selected == null) return;
+    //? if >=26.4 {
+    /*@Inject(method = "extractBackground", at = @At("TAIL"))
+    private void squish$drawBackground(GuiGraphics graphics, CallbackInfo ci) {
+    *///?} elif >=26.1 {
+    /*@Inject(method = "extractBackground", at = @At("TAIL"))
+    private void squish$drawBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "renderBg", at = @At("TAIL"))
+    private void squish$drawBackground(GuiGraphics graphics, float delta, int mouseX, int mouseY, CallbackInfo ci) {
+    //?}
+        if (!squish$isSelected()) return;
+        new GuiCanvas(graphics).texture(SQUISH_GUI, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+    }
 
-        Identifier id = Registries.ITEM_GROUP.getId(selected);
-        if (id == null || !id.equals(SquishId.of("squish", "squish_group"))) return;
-
-        int x = ((HandledScreenAccessor) this).getX();
-        int y = ((HandledScreenAccessor) this).getY();
-        int w = ((HandledScreenAccessor) this).getBackgroundWidth();
-        int h = ((HandledScreenAccessor) this).getBackgroundHeight();
-
-        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-        RenderSystem.setShaderTexture(0, SQUISH_GUI);
-        ctx.drawTexture(SQUISH_GUI, x, y, 0, 0, w, h, 256, 256);
+    //? if >=26.4 {
+    /*@Inject(method = "extractLabels", at = @At("TAIL"))
+    private void squish$drawBadge(GuiGraphics graphics, CallbackInfo ci) {
+    *///?} elif >=26.1 {
+    /*@Inject(method = "extractLabels", at = @At("TAIL"))
+    private void squish$drawBadge(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "renderLabels", at = @At("TAIL"))
+    private void squish$drawBadge(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    //?}
+        if (squish$isSelected()) new GuiCanvas(graphics).scaled(SQUISH_BADGE, 7, 4, 45, 11, 0, 0, 64, 17, 64, 17);
     }
 }

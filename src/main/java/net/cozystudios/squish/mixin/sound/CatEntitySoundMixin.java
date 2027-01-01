@@ -1,20 +1,20 @@
 package net.cozystudios.squish.mixin.sound;
 
 import net.cozystudios.squish.registry.sound.SquishSounds;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.passive.CatEntity;
-import net.minecraft.sound.SoundEvent;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.animal.Cat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(CatEntity.class)
+@Mixin(Cat.class)
 public abstract class CatEntitySoundMixin {
 
     @Inject(method = "getAmbientSound", at = @At("HEAD"), cancellable = true)
     private void squish$babyAmbientSound(CallbackInfoReturnable<SoundEvent> cir) {
-        CatEntity cat = (CatEntity) (Object) this;
+        Cat cat = (Cat) (Object) this;
         if (cat.isBaby()) {
             cir.setReturnValue(SquishSounds.BABY_CAT_AMBIENT);
         }
@@ -22,7 +22,7 @@ public abstract class CatEntitySoundMixin {
 
     @Inject(method = "getHurtSound", at = @At("HEAD"), cancellable = true)
     private void squish$babyHurtSound(DamageSource source, CallbackInfoReturnable<SoundEvent> cir) {
-        CatEntity cat = (CatEntity) (Object) this;
+        Cat cat = (Cat) (Object) this;
         if (cat.isBaby()) {
             cir.setReturnValue(SquishSounds.BABY_CAT_HURT);
         }
@@ -30,7 +30,7 @@ public abstract class CatEntitySoundMixin {
 
     @Inject(method = "getDeathSound", at = @At("HEAD"), cancellable = true)
     private void squish$babyDeathSound(CallbackInfoReturnable<SoundEvent> cir) {
-        CatEntity cat = (CatEntity) (Object) this;
+        Cat cat = (Cat) (Object) this;
         if (cat.isBaby()) {
             cir.setReturnValue(SquishSounds.BABY_CAT_DEATH);
         }

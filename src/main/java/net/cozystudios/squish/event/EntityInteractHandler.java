@@ -1,47 +1,30 @@
 package net.cozystudios.squish.event;
 
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.world.World;
-//? if forge {
-/*import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-*///? }
+import net.cozystudios.squish.registry.item.SquishItems;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public class EntityInteractHandler {
-    //? if fabric {
-    public static ActionResult onEntityInteract(PlayerEntity player, World world, Hand hand, Entity entity, EntityHitResult hitResult) {
-        return handleInteraction(player, hand, entity) ? ActionResult.SUCCESS : ActionResult.PASS;
-    }
-    //? }
+    public static boolean handleInteraction(Player player, InteractionHand hand, Entity entity) {
+        if (player.isSpectator()) return false;
 
-    //? if forge {
-    /*public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (handleInteraction(event.getEntity(), event.getHand(), event.getTarget())) {
-            event.setCanceled(true);
-            event.setCancellationResult(ActionResult.SUCCESS);
-        }
-    }
-    *///? }
+        ItemStack stack = player.getItemInHand(hand);
 
-    private static boolean handleInteraction(PlayerEntity player, Hand hand, Entity entity) {
-        ItemStack stack = player.getStackInHand(hand);
-
-        if (!stack.isOf(RegistryHelper.SQUISH_CANDY)) {
+        if (!stack.is(SquishItems.SQUISH_CANDY) && !stack.is(SquishItems.BITTER_CANDY)) {
             return false;
         }
 
-        if (!(entity instanceof LivingEntity living)) {
+        Entity target = entity instanceof EnderDragonPart part ? part.parentMob : entity;
+        if (!(target instanceof LivingEntity living)) {
             return false;
         }
 
-        if (player.isSneaking()) {
-            stack.useOnEntity(player, living, hand);
+        if (player.isShiftKeyDown()) {
+            stack.interactLivingEntity(player, living, hand);
             return true;
         }
         return false;

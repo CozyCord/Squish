@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/CozyCord/Squish/issues"
+
+[[mods]]
+modId = "squish"
+version = "${version}"
+displayName = "Squish"
+displayURL = "https://discord.gg/cozycord"
+logoFile = "assets/squish/icon.png"
+authors = "Tokimi, CozyStudios"
+description = "This is the Squish mod. Make your mobs forever babies! In a sugary way!"
+
+[[mixins]]
+config = "squish.mixins.json"
+
+[[dependencies.squish]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.squish]]
+modId = "neoforge"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

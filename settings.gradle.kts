@@ -1,35 +1,31 @@
 pluginManagement {
     repositories {
-        mavenLocal()
         mavenCentral()
         gradlePluginPortal()
         maven("https://maven.kikugie.dev/releases")
-        maven("https://maven.kikugie.dev/snapshots")
         maven("https://maven.fabricmc.net/")
-        maven("https://maven.architectury.dev")
+        maven("https://maven.neoforged.net/releases")
         maven("https://maven.minecraftforge.net")
-        maven("https://maven.neoforged.net/releases/")
     }
 }
+
 plugins {
-    id("gg.meza.stonecraft") version "1.9.+"
-    id("dev.kikugie.stonecutter") version "0.8.+"
+    id("dev.kikugie.stonecutter") version "0.10.2"
 }
 
 stonecutter {
-    centralScript = "build.gradle.kts"
-    kotlinController = true
-    shared {
-        fun mc(version: String, vararg loaders: String) {
-            for (it in loaders) version("$version-$it", version)
+    create(rootProject) {
+        val remapped = listOf("1.21.1", "1.21.3", "1.21.4", "1.21.5", "1.21.8", "1.21.10", "1.21.11")
+        val versions = remapped + listOf("26.1", "26.2", "26.3", "26.4")
+        for (version in versions) {
+            val fabric = version(version)
+            if (version in remapped) fabric.buildscript = "build.remap.gradle.kts"
+            for (loader in listOf("neoforge", "forge")) {
+                version("$version-$loader", version).buildscript = "build.$loader.gradle.kts"
+            }
         }
-
-        mc("1.20.1", "fabric", "forge")
-        mc("1.21.1", "fabric")
-
-        vcsVersion = "1.20.1-fabric"
+        vcsVersion = "26.4"
     }
-    create(rootProject)
 }
 
-rootProject.name = "Squish"
+rootProject.name = "Squish-Modern"

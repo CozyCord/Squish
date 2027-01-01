@@ -1,6 +1,6 @@
 package net.cozystudios.squish.util;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public final class CandyInfusion {
     private CandyInfusion() {}
@@ -16,7 +16,12 @@ public final class CandyInfusion {
     }
 
     public static void setLevel(ItemStack stack, int level) {
-        StackNbt.putInt(stack, KEY, clamp(level));
+        int next = clamp(level);
+        if (next == MIN) {
+            StackNbt.remove(stack, KEY);
+        } else {
+            StackNbt.putInt(stack, KEY, next);
+        }
     }
 
     public static int increment(ItemStack stack) {

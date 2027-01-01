@@ -1,0 +1,72 @@
+package net.cozystudios.squish.client.animation.backport;
+
+import static net.cozystudios.squish.client.animation.backport.BabyAnimation.curve;
+import static net.cozystudios.squish.client.animation.backport.BabyAnimation.line;
+
+public final class BabyArmadilloAnimations {
+
+    public static final BabyAnimation WALK = BabyAnimation.looped(1.4583F)
+            .turn("body", curve(0.0F, 0.0F, 0.0F, 0.0F), curve(0.25F, 0.0F, 0.0F, 4.6F), curve(0.3F, 0.0F, 0.0F, 6.81F), curve(0.5F, 0.0F, 0.0F, 0.0F), curve(0.7F, 0.0F, 0.0F, 0.0F), curve(0.95F, 0.0F, 0.0F, -4.6F), curve(1.0F, 0.0F, 0.0F, -6.89F), curve(1.25F, 0.0F, 0.0F, 0.0F), curve(1.45F, 0.0F, 0.0F, 0.0F))
+            .move("body", curve(0.0F, 0.0F, 0.0F, 0.0F), curve(0.25F, 0.0F, -0.2F, 0.0F), curve(0.5F, 0.0F, 0.0F, 0.0F), curve(0.7F, 0.0F, 0.0F, 0.0F), curve(0.95F, 0.0F, -0.2F, 0.0F), curve(1.25F, 0.0F, 0.0F, 0.0F), curve(1.45F, 0.0F, 0.0F, 0.0F))
+            .turn("tail", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.5F, -9.17F, 0.0F, 0.0F), line(0.75F, 5.0F, 0.0F, 0.0F), line(1.2F, -8.24F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F))
+            .turn("right_hind_leg", line(0.0F, -50.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.5F, 0.0F, 0.0F, 0.0F), line(0.75F, 50.0F, 0.0F, 0.0F), line(1.0F, 50.0F, 0.0F, 0.0F), line(1.3F, -20.0F, 0.0F, 0.0F), line(1.45F, -50.0F, 0.0F, 0.0F))
+            .move("right_hind_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, -0.5F), line(0.5F, 0.0F, 0.0F, 0.0F), line(1.0F, 0.0F, 0.0F, -0.5F), line(1.3F, 0.0F, 1.0F, -0.18F), line(1.45F, 0.0F, 0.0F, 0.0F))
+            .turn("left_hind_leg", line(0.0F, 50.0F, 0.0F, 0.0F), line(0.25F, 50.0F, 0.0F, 0.0F), line(0.55F, -20.0F, 0.0F, 0.0F), line(0.7F, -50.0F, 0.0F, 0.0F), line(0.95F, 0.0F, 0.0F, 0.0F), line(1.2F, 0.0F, 0.0F, 0.0F), line(1.45F, 50.0F, 0.0F, 0.0F))
+            .move("left_hind_leg", line(0.0F, 0.0F, 0.0F, -0.25F), line(0.25F, 0.0F, 0.0F, -0.5F), line(0.55F, 0.0F, 1.0F, -0.18F), line(0.7F, 0.0F, 0.0F, 0.0F), line(0.95F, 0.0F, 0.0F, -0.5F), line(1.2F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, -0.25F))
+            .turn("right_front_leg", line(0.0F, 50.0F, 0.0F, 0.0F), line(0.3F, 50.0F, 0.0F, 0.0F), line(0.55F, -20.0F, 0.0F, 0.0F), line(0.7F, -50.0F, 0.0F, 0.0F), line(0.95F, 0.0F, 0.0F, 0.0F), line(1.2F, 0.0F, 0.0F, 0.0F), line(1.45F, 50.0F, 0.0F, 0.0F))
+            .move("right_front_leg", line(0.0F, 0.0F, 0.0F, -0.25F), line(0.25F, 0.0F, 0.0F, -0.5F), line(0.55F, 0.0F, 1.0F, -0.18F), line(0.7F, 0.0F, 0.0F, 0.0F), line(0.95F, 0.0F, 0.0F, -0.5F), line(1.2F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, -0.25F))
+            .turn("left_front_leg", line(0.0F, -50.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.5F, 0.0F, 0.0F, 0.0F), line(0.75F, 50.0F, 0.0F, 0.0F), line(1.0F, 50.0F, 0.0F, 0.0F), line(1.3F, -20.0F, 0.0F, 0.0F), line(1.45F, -50.0F, 0.0F, 0.0F))
+            .move("left_front_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, -0.5F), line(0.5F, 0.0F, 0.0F, 0.0F), line(1.0F, 0.0F, 0.0F, -0.5F), line(1.3F, 0.0F, 1.0F, -0.18F), line(1.45F, 0.0F, 0.0F, 0.0F))
+            .turn("head", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, -2.5F), line(0.5F, 0.0F, 0.0F, 0.0F), line(0.7F, 0.0F, 0.0F, 0.0F), line(1.0F, 0.0F, 0.0F, 2.5F), line(1.25F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F));
+
+    public static final BabyAnimation ROLL_UP = BabyAnimation.once(0.5F)
+            .move("body", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 5.0F, 0.0F), line(0.2F, 0.0F, 6.0F, -1.0F), line(0.25F, 0.0F, 6.0F, -1.0F), line(0.4F, 0.0F, -1.0F, -1.0F))
+            .move("tail", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 0.0F, 0.0F), line(0.2F, 0.0F, 1.0F, -3.0F), line(0.25F, 0.0F, 1.0F, -3.0F), line(0.4F, 0.0F, 2.0F, -3.0F))
+            .turn("head", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 17.5F, 0.0F, 0.0F), line(0.25F, -72.5F, 0.0F, 0.0F))
+            .move("head", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, -1.0F, 0.0F), line(0.2F, 0.0F, 0.0F, 1.0F), line(0.25F, 0.0F, 0.0F, 1.0F), line(0.3F, 0.0F, 0.0F, 5.0F), line(0.4F, 0.0F, 0.0F, 5.0F), line(0.5F, 0.0F, -0.25F, 5.0F))
+            .turn("right_hind_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, -35.0F, 0.0F, 0.0F))
+            .move("right_hind_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 5.0F, -2.0F), line(0.2F, 0.0F, 8.0F, -2.0F), line(0.25F, 0.0F, 8.0F, -2.0F), line(0.4F, 1.0F, 3.0F, -2.0F))
+            .turn("left_hind_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, -45.0F, 0.0F, 0.0F))
+            .move("left_hind_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 5.0F, -2.0F), line(0.2F, 0.0F, 8.0F, -2.0F), line(0.25F, 0.0F, 8.0F, -2.0F), line(0.4F, -1.0F, 3.0F, -3.0F))
+            .turn("right_front_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, -27.5F, 0.0F, 0.0F), line(0.2F, -32.5F, 0.0F, 0.0F), line(0.25F, -85.0F, 0.0F, 0.0F))
+            .move("right_front_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 5.0F, 0.0F), line(0.2F, -1.0F, 8.0F, -1.0F), line(0.25F, -1.0F, 9.0F, -1.0F), line(0.4F, -1.0F, 2.0F, 3.0F))
+            .turn("left_front_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, -12.5F, 0.0F, 0.0F), line(0.2F, -35.0F, 0.0F, 0.0F), line(0.25F, -85.0F, 0.0F, 0.0F))
+            .move("left_front_leg", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 5.0F, 0.0F), line(0.2F, 1.0F, 8.0F, -1.0F), line(0.25F, 1.0F, 9.0F, -1.0F), line(0.4F, 1.0F, 2.0F, 3.0F))
+            .turn("cube", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 0.0F, 0.0F), line(0.4F, -2.5F, 0.0F, 0.0F), line(0.45F, 5.0F, 0.0F, 0.0F), line(0.5F, 0.0F, 0.0F, 0.0F))
+            .move("cube", line(0.0F, 0.0F, 3.0F, 0.0F), line(0.15F, 0.0F, 8.0F, 0.0F), line(0.2F, 0.0F, 7.0F, 0.0F), line(0.25F, 0.0F, 7.0F, 0.0F), line(0.4F, 0.0F, 1.0F, 0.0F), line(0.45F, 0.0F, 0.6F, 0.0F), line(0.5F, 0.0F, 0.0F, 0.0F));
+
+    public static final BabyAnimation ROLL_OUT = BabyAnimation.once(1.5F)
+            .turn("head", line(0.1F, -50.0F, 0.0F, 0.0F), line(0.15F, 0.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.4F, 0.0F, 0.0F, 0.0F), line(0.65F, 0.0F, 0.0F, 0.0F), line(0.7F, 0.0F, 0.0F, 0.0F), line(0.85F, -2.5F, 0.0F, 0.0F), line(0.9F, 0.0F, 0.0F, 0.0F), line(0.95F, -7.5F, 0.0F, 0.0F), line(1.05F, 0.0F, 0.0F, 0.0F), line(1.1F, 7.5F, 0.0F, 0.0F))
+            .move("head", line(0.0F, 0.0F, -1.9F, 5.0F), line(0.05F, 0.0F, -1.0F, 0.2F), line(0.1F, 0.0F, 0.0F, 0.2F), line(0.15F, 0.0F, 2.1F, 1.2F), line(0.25F, 0.0F, 0.03F, 0.13F), line(0.4F, 0.0F, 0.03F, 0.13F), line(0.65F, 0.0F, 0.03F, 0.13F), line(0.7F, 0.0F, 0.1F, 0.2F), line(0.75F, 0.0F, 3.1F, 2.2F), line(0.85F, 0.0F, 4.1F, 2.2F), line(0.9F, 0.0F, 0.1F, 0.2F), line(0.95F, 0.0F, 0.9F, -0.8F), line(1.05F, 0.0F, 0.9F, 0.0F), line(1.1F, 0.0F, 2.6F, 0.2F), line(1.15F, 0.0F, 2.4F, 0.2F), line(1.2F, 0.0F, 0.0F, 0.2F), line(1.25F, 0.0F, 0.0F, 0.2F), line(1.3F, 0.0F, 0.0F, 0.2F))
+            .turn("right_hind_leg", line(1.1F, 0.0F, 0.0F, 0.0F), line(1.3F, 0.0F, 0.0F, 30.0F), line(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("right_hind_leg", line(1.1F, 0.0F, 3.0F, -2.0F), line(1.2F, 0.0F, 8.0F, -2.0F), line(1.3F, -1.0F, 3.0F, 0.0F), line(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .turn("left_hind_leg", line(1.1F, 0.0F, 0.0F, 0.0F), line(1.3F, 0.0F, 0.0F, -30.0F), line(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("left_hind_leg", line(1.1F, 0.0F, 3.0F, -2.0F), line(1.2F, 0.0F, 8.0F, -2.0F), line(1.3F, 1.0F, 3.0F, 0.0F), line(1.35F, 1.0F, 3.0F, 0.0F), line(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .turn("right_front_leg", curve(0.0F, -90.0F, 0.0F, 0.0F), curve(0.05F, -90.0F, 0.0F, 0.0F), line(0.25F, -45.0F, 0.0F, 0.0F), line(0.55F, -45.0F, 0.0F, 0.0F), curve(0.6F, -92.5F, 0.0F, 0.0F), curve(1.1F, -90.0F, 0.0F, 0.0F), curve(1.3F, 0.0F, 0.0F, 30.0F), curve(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), curve(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("right_front_leg", line(0.0F, -1.0F, 2.0F, 2.0F), curve(0.05F, -1.0F, 2.0F, 2.0F), line(0.25F, 0.0F, 2.0F, -1.0F), line(0.55F, 0.0F, 2.0F, -1.0F), curve(0.7F, -1.0F, 2.0F, 2.63F), line(1.1F, -1.0F, 2.0F, 2.0F), line(1.2F, -1.0F, 7.0F, 2.0F), line(1.3F, -1.0F, 3.0F, 0.0F), line(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .turn("left_front_leg", curve(0.0F, -90.0F, 0.0F, 0.0F), curve(0.05F, -90.0F, 0.0F, 0.0F), line(0.25F, -45.0F, 0.0F, 0.0F), line(0.55F, -45.0F, 0.0F, 0.0F), curve(0.6F, -87.5F, 0.0F, 0.0F), curve(1.1F, -90.0F, 0.0F, 0.0F), curve(1.3F, 0.0F, 0.0F, -30.0F), curve(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), curve(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("left_front_leg", curve(0.0F, 1.0F, 2.0F, 2.0F), curve(0.05F, 1.0F, 2.0F, 2.0F), curve(0.15F, 1.0F, 2.0F, 0.0F), line(0.25F, 0.0F, 2.0F, -1.0F), line(0.55F, 0.0F, 2.0F, -1.0F), curve(0.7F, 1.0F, 2.0F, 1.88F), curve(0.75F, 1.0F, 2.0F, 2.67F), curve(1.1F, 1.0F, 2.0F, 2.0F), curve(1.2F, 1.0F, 8.0F, 2.0F), curve(1.25F, 1.06F, 5.06F, 1.0F), curve(1.3F, 1.0F, 3.0F, 0.0F), curve(1.4F, 0.0F, 0.0F, 0.0F), line(1.45F, 0.0F, 0.0F, 0.0F), curve(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("body", line(1.1F, 0.0F, 0.0F, 0.0F), line(1.2F, 0.0F, 4.0F, 0.0F), line(1.25F, 0.0F, 5.0F, 0.0F), line(1.3F, 0.0F, 4.0F, 0.0F), line(1.4F, 0.0F, -1.0F, 0.0F), line(1.5F, 0.0F, 0.0F, 0.0F))
+            .move("left_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, -1.4129F, 0.0617F), line(0.25F, 0.0F, 0.0F, 0.0F))
+            .move("right_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.15F, 0.0F, -1.4129F, 0.0617F), line(0.25F, 0.0F, 0.0F, 0.0F))
+            .turn("cube", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.05F, 15.0F, 0.0F, 0.0F), line(0.15F, -7.5F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.7F, 0.0F, 0.0F, 0.0F), line(0.75F, -17.5F, 0.0F, 0.0F), line(0.85F, -25.0F, 0.0F, 0.0F), line(0.9F, 0.0F, 0.0F, 0.0F), line(0.95F, 12.5F, 0.0F, 0.0F), line(1.05F, 0.0F, 0.0F, 0.0F), line(1.1F, 0.0F, 0.0F, 0.0F))
+            .move("cube", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.05F, 0.0F, 1.6F, 0.0F), line(0.15F, 0.0F, 0.5F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.7F, 0.0F, 0.0F, 0.0F), line(0.75F, 0.0F, 1.2F, 0.0F), line(0.85F, 0.0F, 1.7F, 0.0F), line(0.9F, 0.0F, 0.0F, 0.0F), line(0.95F, 0.0F, 1.3F, 0.0F), line(1.05F, 0.0F, 0.0F, 0.0F), line(1.2F, 0.0F, 5.0F, 0.0F), line(1.25F, 0.0F, 8.0F, 0.0F), line(1.5F, 0.0F, 1.0F, 0.0F));
+
+    public static final BabyAnimation PEEK = BabyAnimation.once(2.5F)
+            .turn("head", line(0.0F, -70.0F, 0.0F, 0.0F), line(0.15F, -65.0F, 0.0F, 0.0F), line(0.4F, -50.0F, 0.0F, 0.0F), line(0.5F, 0.0F, 0.0F, 0.0F), line(0.7F, 0.0F, 0.0F, 0.0F), curve(0.9F, -7.5F, 0.0F, 45.0F), line(1.15F, -7.5F, 0.0F, 45.0F), curve(1.3F, -0.8639F, -1.4959F, -39.1287F), line(1.6F, -0.8639F, -1.4959F, -39.1287F), line(1.75F, 0.0F, 0.0F, 0.0F), line(1.8F, -25.0F, 0.0F, 0.0F), line(1.85F, -70.0F, 0.0F, 0.0F))
+            .move("head", line(0.0F, 0.0F, -1.25F, 4.0F), line(0.1F, 0.0F, -1.0F, 4.0F), line(0.15F, 0.0F, -1.0F, 4.0F), line(0.25F, 0.0F, -1.0F, 5.0F), line(0.35F, 0.0F, 0.0F, 0.2F), line(0.4F, 0.0F, 0.0F, 0.2F), line(0.45F, 0.0F, 0.05F, 0.7F), line(0.5F, 0.0F, 1.1F, 1.2F), line(0.6F, 0.0F, 0.1F, 0.8F), line(0.7F, 0.0F, 0.1F, 0.7F), line(1.75F, 0.0F, 0.1F, 0.7F), line(1.8F, 0.0F, 0.1F, 0.2F), line(1.9F, 0.0F, -1.2F, 3.53F), line(1.95F, 0.0F, -1.2F, 3.53F), line(2.0F, 0.0F, -1.2F, 3.53F), line(2.15F, 0.0F, -0.9F, 4.2F), line(2.3F, 0.0F, -0.9F, 3.4F), line(2.5F, 0.0F, -1.9F, 4.1F))
+            .move("right_hind_leg", line(0.0F, 0.0F, 3.0F, -2.0F))
+            .move("left_hind_leg", line(0.0F, 0.0F, 3.0F, -2.0F))
+            .turn("right_front_leg", line(0.0F, -90.0F, 0.0F, 0.0F), curve(0.6F, -90.0F, 0.0F, 0.0F), curve(0.85F, -45.0F, 0.0F, 0.0F), curve(1.0F, -45.0F, 0.0F, 0.0F), curve(1.75F, -45.0F, 0.0F, 0.0F), curve(1.8F, -90.0F, 0.0F, 0.0F), curve(1.95F, -90.0F, 0.0F, 0.0F))
+            .move("right_front_leg", line(0.0F, -1.0F, 2.0F, 2.0F), curve(0.6F, -1.0F, 2.0F, 2.0F), curve(0.65F, -1.0F, 2.0F, 1.0F), curve(0.85F, 0.0F, 1.0F, -0.5F), curve(1.0F, 0.0F, 1.0F, -0.5F), curve(1.75F, 0.0F, 1.0F, -0.5F), curve(1.95F, 0.0F, 1.0F, 3.0F), curve(2.0F, -1.0F, 2.0F, 3.0F), curve(2.15F, -1.0F, 3.0F, 4.0F))
+            .turn("left_front_leg", line(0.0F, -90.0F, 0.0F, 0.0F), curve(0.65F, -90.0F, 0.0F, 0.0F), curve(0.85F, -45.0F, 0.0F, 0.0F), curve(1.0F, -45.0F, 0.0F, 0.0F), curve(1.75F, -45.0F, 0.0F, 0.0F), curve(1.8F, -90.0F, 0.0F, 0.0F), curve(1.95F, -90.0F, 0.0F, 0.0F))
+            .move("left_front_leg", line(0.0F, 1.0F, 2.0F, 2.0F), curve(0.65F, 1.0F, 2.0F, 2.0F), curve(0.85F, 0.0F, 1.0F, -0.4F), curve(1.0F, 0.0F, 1.0F, -0.4F), curve(1.75F, 0.0F, 1.0F, -0.4F), curve(1.95F, 1.0F, 1.0F, 2.0F), curve(2.0F, 1.0F, 2.0F, 3.0F), curve(2.15F, 1.0F, 3.0F, 4.0F))
+            .turn("left_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.4F, 0.0F, 0.0F, 0.0F), line(0.5F, -15.0F, 0.0F, 0.0F), line(0.6F, 0.0F, 0.0F, 0.0F), line(1.8F, 0.0F, 0.0F, 0.0F), line(1.85F, -10.0F, 0.0F, 0.0F), line(2.5F, 0.0F, 0.0F, 0.0F))
+            .move("left_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.4F, 0.0F, -1.13F, 1.05F), line(0.5F, 0.0F, -1.4129F, 0.0617F), line(0.6F, 0.0F, 0.0F, 0.0F))
+            .turn("right_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.4F, 0.0F, 0.0F, 0.0F), line(0.5F, -15.0F, 0.0F, 0.0F), line(0.6F, 0.0F, 0.0F, 0.0F), line(1.8F, 0.0F, 0.0F, 0.0F), line(1.85F, -10.0F, 0.0F, 0.0F), line(2.5F, 0.0F, 0.0F, 0.0F))
+            .move("right_ear", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.4F, 0.0F, -1.13F, 1.05F), line(0.5F, 0.0F, -1.4129F, 0.0617F), line(0.6F, 0.0F, 0.0F, 0.0F))
+            .turn("cube", line(0.0F, 0.0F, 0.0F, 0.0F), line(0.25F, 0.0F, 0.0F, 0.0F), line(0.35F, 15.0F, 0.0F, 0.0F), line(0.5F, -7.5F, 0.0F, 0.0F), line(0.6F, 0.0F, 0.0F, 0.0F), line(2.0F, 0.0F, 0.0F, 0.0F), line(2.05F, -17.5F, 0.0F, 0.0F), line(2.15F, -25.0F, 0.0F, 0.0F), line(2.25F, 0.0F, 0.0F, 0.0F), line(2.3F, 12.5F, 0.0F, 0.0F), line(2.5F, 0.0F, 0.0F, 0.0F))
+            .move("cube", line(0.25F, 0.0F, 0.0F, 0.0F), line(0.35F, 0.0F, 1.6F, 0.0F), line(0.5F, 0.0F, 0.5F, 0.0F), line(0.6F, 0.0F, 0.0F, 0.0F), line(2.0F, 0.0F, 0.0F, 0.0F), line(2.05F, 0.0F, 1.2F, 0.0F), line(2.15F, 0.0F, 1.7F, 0.0F), line(2.25F, 0.0F, 0.0F, 0.0F), line(2.3F, 0.0F, 1.3F, 0.0F), line(2.5F, 0.0F, 0.0F, 0.0F));
+
+    private BabyArmadilloAnimations() {}
+}

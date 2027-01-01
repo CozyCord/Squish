@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wither_rose",
+    "squish:squish_essence"
+  ],
+  "result": {
+    "id": "squish:wither_essence"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:echo_shard",
+    "squish:squish_essence"
+  ],
+  "result": {
+    "id": "squish:sculk_essence"
+  }
+}

@@ -1,138 +1,135 @@
 package net.cozystudios.squish.registry.item;
 
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-import net.cozystudios.squish.registry.entity.BabyCreeperEntity;
-import net.cozystudios.squish.registry.entity.BabyEndermanEntity;
+import net.cozystudios.squish.registry.effect.SquishEffects;
 import net.cozystudios.squish.registry.entity.BabyIronGolemEntity;
-import net.cozystudios.squish.registry.entity.BabySkeletonEntity;
 import net.cozystudios.squish.registry.entity.SquishEntities;
 import net.cozystudios.squish.registry.sound.SquishSounds;
 import net.cozystudios.squish.util.CandyInfusion;
+import net.cozystudios.squish.util.CandyTargeting;
+import net.cozystudios.squish.util.GameCompat;
+import net.cozystudios.squish.util.MobSwap;
+import net.cozystudios.squish.util.SquishBabies;
 import net.cozystudios.squish.util.Squishable;
-//? if <=1.20.4 {
-import net.minecraft.client.item.TooltipContext;
-//?} else {
-/*import net.minecraft.item.Item.TooltipContext;
-import net.minecraft.item.tooltip.TooltipType;
-*///?}
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.DustParticleEffect;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
-import virtuoel.pehkui.api.ScaleData;
-import virtuoel.pehkui.api.ScaleType;
-import virtuoel.pehkui.api.ScaleTypes;
+//? if >=1.21.5 {
+/*import java.util.function.Consumer;
+*///?} else {
+import java.util.List;
+//?}
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.component.TooltipDisplay;
+*///?}
 
 import java.awt.Color;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class SquishCandyItem extends SquishBaseItem {
-    public SquishCandyItem(Settings settings) {
+    public SquishCandyItem(Properties settings) {
         super(settings);
     }
 
-    //? if <=1.20.4 {
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
-
-        int level = CandyInfusion.getLevel(stack);
-        tooltip.add(Text.literal("Infusion: " + level + "/5").formatted(Formatting.LIGHT_PURPLE));
+    //? if >=1.21.5 {
+    /*public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
+        tooltip.accept(getInfusionText(stack));
     }
-    //?} else {
-    /*@Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
-
-        int level = CandyInfusion.getLevel(stack);
-        tooltip.add(Text.literal("Infusion: " + level + "/5").formatted(Formatting.LIGHT_PURPLE));
+    *///?} else {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, tooltip, type);
+        tooltip.add(getInfusionText(stack));
     }
-    *///?}
+    //?}
 
-
-    @Override
-    public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        if (!user.isSneaking()) {
-            return ActionResult.PASS;
-        }
-
-        ActionResult result = applySquish(user, entity, stack);
-
-        return (result == ActionResult.SUCCESS || result == ActionResult.FAIL) ? ActionResult.SUCCESS : ActionResult.PASS;
+    private static Component getInfusionText(ItemStack stack) {
+        return Component.literal("Infusion: " + CandyInfusion.getLevel(stack) + "/5").withStyle(ChatFormatting.LIGHT_PURPLE);
     }
+    
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
-
-        if (!user.isSneaking()) {
-            user.setCurrentHand(hand);
-            return TypedActionResult.consume(stack);
+    public InteractionResult interactLivingEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
+        if (!user.isShiftKeyDown()) {
+            return InteractionResult.PASS;
         }
 
-        if (world.isClient) {
-            return TypedActionResult.pass(stack);
+        InteractionResult result = applySquish(user, entity, stack);
+
+        return result == InteractionResult.PASS ? InteractionResult.PASS : InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected InteractionResult onUse(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
+
+        if (!user.isShiftKeyDown()) {
+            user.startUsingItem(hand);
+            return InteractionResult.CONSUME;
         }
 
-        Vec3d lookVec = user.getRotationVec(1.0F);
-        Box searchBox = user.getBoundingBox().stretch(lookVec.multiply(3.5D)).expand(1.0D);
-
-        List<LivingEntity> entities = world.getEntitiesByClass(
-                LivingEntity.class,
-                searchBox,
-                e -> (e instanceof AnimalEntity || e instanceof Squishable) && e.isAlive()
-        );
-
-        LivingEntity closest = null;
-        double closestDistSq = 3.5D * 3.5D;
-
-        for (LivingEntity e : entities) {
-            double distSq = e.squaredDistanceTo(user);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closest = e;
-            }
+        if (world.isClientSide()) {
+            return InteractionResult.PASS;
         }
 
+        LivingEntity closest = CandyTargeting.find(user, SquishCandyItem::isSquishTarget);
         if (closest != null) {
-            ActionResult result = applySquish(user, closest, stack);
-            if (result.isAccepted()) {
-                return TypedActionResult.success(stack);
+            InteractionResult result = applySquish(user, closest, stack);
+            if (result.consumesAction()) {
+                return InteractionResult.SUCCESS;
             }
-            return TypedActionResult.pass(stack);
+            return InteractionResult.PASS;
         }
 
-        return TypedActionResult.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        ItemStack result = super.finishUsing(stack, world, user);
+    //? if >=1.21.5 {
+    /*public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+    *///?} else {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+    //?}
+        if (CandyInfusion.getLevel(stack) == CandyInfusion.MIN) CandyInfusion.setLevel(stack, CandyInfusion.MIN);
+    }
 
-        if (!world.isClient && user instanceof PlayerEntity player) {
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        int infusionLevel = CandyInfusion.getLevel(stack);
+        ItemStack result = super.finishUsingItem(stack, world, user);
 
-            int infusionLevel = CandyInfusion.getLevel(stack);
+        if (!world.isClientSide() && user instanceof Player player) {
+
 
             int addedTicks = 20 * 60 * infusionLevel;
 
             int newAmplifier = 0;
 
-            StatusEffectInstance existing = player.getStatusEffect(RegistryHelper.SUGAR_RUSH);
+            MobEffectInstance existing = player.getEffect(SquishEffects.SUGAR_RUSH);
 
             int finalDuration = addedTicks;
             int finalAmplifier = newAmplifier;
@@ -143,8 +140,8 @@ public class SquishCandyItem extends SquishBaseItem {
                 finalAmplifier = Math.max(existing.getAmplifier(), newAmplifier);
             }
 
-            player.addStatusEffect(new StatusEffectInstance(
-                    RegistryHelper.SUGAR_RUSH,
+            player.addEffect(new MobEffectInstance(
+                    SquishEffects.SUGAR_RUSH,
                     finalDuration,
                     finalAmplifier,
                     false,
@@ -152,268 +149,130 @@ public class SquishCandyItem extends SquishBaseItem {
                     true
             ));
 
-            float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-            int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-            float r = ((rgb >> 16) & 0xFF) / 255f;
-            float g = ((rgb >> 8) & 0xFF) / 255f;
-            float b = (rgb & 0xFF) / 255f;
 
-            ServerWorld server = (ServerWorld) world;
+            ServerLevel server = (ServerLevel) world;
             server.playSound(
                     null,
-                    player.getBlockPos(),
+                    player.blockPosition(),
                     SquishSounds.SUGAR_POP,
-                    SoundCategory.PLAYERS,
+                    SoundSource.PLAYERS,
                     0.7f,
                     1.6f
             );
 
-            server.spawnParticles(
-                    new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
+            server.sendParticles(
+                    GameCompat.dust(randomColor()),
                     player.getX(),
-                    player.getBodyY(0.5),
+                    player.getY(0.5),
                     player.getZ(),
                     50,
                     0.5, 0.5, 0.5,
                     0.02
             );
 
-            ScaleType scaleType = ScaleTypes.BASE;
-            ScaleData scaleData = scaleType.getScaleData(player);
-            scaleData.setScale(0.5f);
-            scaleData.markForSync(true);
         }
 
         return result;
     }
 
-    private ActionResult applySquish(PlayerEntity user, LivingEntity entity, ItemStack stack) {
-        if (!user.isSneaking()) return ActionResult.PASS;
+    private InteractionResult applySquish(Player user, LivingEntity entity, ItemStack stack) {
+        if (!user.isShiftKeyDown() || user.isSpectator() || !entity.isAlive()) return InteractionResult.PASS;
 
-        World world = entity.getWorld();
-        if (world.isClient) return ActionResult.SUCCESS;
+        Level world = entity.level();
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
 
-        if (entity instanceof CreeperEntity creeper) {
-
-            if (entity instanceof BabyCreeperEntity) {
-                user.sendMessage(Text.literal("That mob is already squished!"), true);
-                return ActionResult.FAIL;
-            }
-
-            BabyCreeperEntity baby = SquishEntities.BABY_CREEPER.create(world);
-            if (baby == null) return ActionResult.FAIL;
-
-            baby.refreshPositionAndAngles(creeper.getX(), creeper.getY(), creeper.getZ(), creeper.getYaw(), creeper.getPitch());
-            baby.setBodyYaw(creeper.getBodyYaw());
-            baby.setHeadYaw(creeper.getHeadYaw());
-            baby.setAiDisabled(creeper.isAiDisabled());
-
-            if (creeper.hasCustomName()) {
-                baby.setCustomName(creeper.getCustomName());
-                baby.setCustomNameVisible(creeper.isCustomNameVisible());
-            }
-
-            world.spawnEntity(baby);
-            creeper.discard();
-
-            float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-            int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-            float r = ((rgb >> 16) & 0xFF) / 255f;
-            float g = ((rgb >> 8) & 0xFF) / 255f;
-            float b = (rgb & 0xFF) / 255f;
-
-            ServerWorld server = (ServerWorld) world;
-            server.spawnParticles(
-                    new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
-                    baby.getX(), baby.getBodyY(0.5), baby.getZ(),
-                    35, 0.4, 0.4, 0.4, 0.01
-            );
-            server.playSound(null, baby.getBlockPos(),
-                    SquishSounds.SUGAR_POP,
-                    SoundCategory.PLAYERS,
-                    0.7f, 1.6f);
-
-            if (!user.getAbilities().creativeMode) stack.decrement(1);
-
-            user.sendMessage(Text.literal("...it worked?"), true);
-            return ActionResult.SUCCESS;
+        if (entity instanceof Warden || entity instanceof WitherBoss || entity instanceof EnderDragon) {
+            GameCompat.showMessage(user, Component.translatable("message.squish.too_angry"));
+            return InteractionResult.FAIL;
         }
 
-        if (entity instanceof net.minecraft.entity.passive.IronGolemEntity golem) {
-
-            if (entity instanceof BabyIronGolemEntity) {
-                user.sendMessage(Text.literal("That mob is already squished!"), true);
-                return ActionResult.FAIL;
-            }
-
-            BabyIronGolemEntity baby = SquishEntities.BABY_IRON_GOLEM.create(world);
-            if (baby == null) return ActionResult.FAIL;
-
-            baby.refreshPositionAndAngles(golem.getX(), golem.getY(), golem.getZ(), golem.getYaw(), golem.getPitch());
-            baby.setBodyYaw(golem.getBodyYaw());
-            baby.setHeadYaw(golem.getHeadYaw());
-            baby.setAiDisabled(golem.isAiDisabled());
-
-            if (golem.hasCustomName()) {
-                baby.setCustomName(golem.getCustomName());
-                baby.setCustomNameVisible(golem.isCustomNameVisible());
-            }
-
-            world.spawnEntity(baby);
-            golem.discard();
-
-            float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-            int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-            float r = ((rgb >> 16) & 0xFF) / 255f;
-            float g = ((rgb >> 8) & 0xFF) / 255f;
-            float b = (rgb & 0xFF) / 255f;
-
-            ServerWorld server = (ServerWorld) world;
-            server.spawnParticles(
-                    new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
-                    baby.getX(), baby.getBodyY(0.5), baby.getZ(),
-                    45, 0.5, 0.5, 0.5, 0.01
-            );
-            server.playSound(null, baby.getBlockPos(),
-                    SquishSounds.SUGAR_POP,
-                    SoundCategory.PLAYERS,
-                    0.8f, 1.35f);
-
-            if (!user.getAbilities().creativeMode) stack.decrement(1);
-
-            user.sendMessage(Text.literal("...it worked?"), true);
-            return ActionResult.SUCCESS;
+        if (SquishBabies.isBaby(entity) || entity instanceof Squishable squished && squished.squish$isSquished()) {
+            GameCompat.showMessage(user, Component.literal("That mob is already squished!"));
+            return InteractionResult.FAIL;
         }
 
-        if (entity instanceof net.minecraft.entity.mob.EndermanEntity enderman) {
-
-            if (entity instanceof BabyEndermanEntity) {
-                user.sendMessage(Text.literal("That mob is already squished!"), true);
-                return ActionResult.FAIL;
-            }
-
-            BabyEndermanEntity baby = SquishEntities.BABY_ENDERMAN.create(world);
-            if (baby == null) return ActionResult.FAIL;
-
-            baby.refreshPositionAndAngles(enderman.getX(), enderman.getY(), enderman.getZ(), enderman.getYaw(), enderman.getPitch());
-            baby.setBodyYaw(enderman.getBodyYaw());
-            baby.setHeadYaw(enderman.getHeadYaw());
-            baby.setAiDisabled(enderman.isAiDisabled());
-
-            if (enderman.hasCustomName()) {
-                baby.setCustomName(enderman.getCustomName());
-                baby.setCustomNameVisible(enderman.isCustomNameVisible());
-            }
-
-            world.spawnEntity(baby);
-            enderman.discard();
-
-            float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-            int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-            float r = ((rgb >> 16) & 0xFF) / 255f;
-            float g = ((rgb >> 8) & 0xFF) / 255f;
-            float b = (rgb & 0xFF) / 255f;
-
-            ServerWorld server = (ServerWorld) world;
-            server.spawnParticles(
-                    new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
-                    baby.getX(), baby.getBodyY(0.5), baby.getZ(),
-                    45, 0.5, 0.6, 0.5, 0.01
-            );
-            server.playSound(null, baby.getBlockPos(),
-                    SquishSounds.SUGAR_POP,
-                    SoundCategory.PLAYERS,
-                    0.8f, 1.35f);
-
-            if (!user.getAbilities().creativeMode) stack.decrement(1);
-
-            user.sendMessage(Text.literal("...it worked?"), true);
-            return ActionResult.SUCCESS;
+        if (entity instanceof Creeper creeper) {
+            return replaceWithBaby(user, creeper, GameCompat.create(SquishEntities.BABY_CREEPER, world), stack, 35, 0.4, 0.4, 0.7f, 1.6f);
         }
 
-        if (entity instanceof net.minecraft.entity.mob.SkeletonEntity skeleton) {
-
-            if (entity instanceof BabySkeletonEntity) {
-                user.sendMessage(Text.literal("That mob is already squished!"), true);
-                return ActionResult.FAIL;
-            }
-
-            BabySkeletonEntity baby = SquishEntities.BABY_SKELETON.create(world);
-            if (baby == null) return ActionResult.FAIL;
-
-            baby.refreshPositionAndAngles(skeleton.getX(), skeleton.getY(), skeleton.getZ(), skeleton.getYaw(), skeleton.getPitch());
-            baby.setBodyYaw(skeleton.getBodyYaw());
-            baby.setHeadYaw(skeleton.getHeadYaw());
-            baby.setAiDisabled(skeleton.isAiDisabled());
-
-            if (skeleton.hasCustomName()) {
-                baby.setCustomName(skeleton.getCustomName());
-                baby.setCustomNameVisible(skeleton.isCustomNameVisible());
-            }
-
-            world.spawnEntity(baby);
-            skeleton.discard();
-
-            float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-            int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-            float r = ((rgb >> 16) & 0xFF) / 255f;
-            float g = ((rgb >> 8) & 0xFF) / 255f;
-            float b = (rgb & 0xFF) / 255f;
-
-            ServerWorld server = (ServerWorld) world;
-            server.spawnParticles(
-                    new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
-                    baby.getX(), baby.getBodyY(0.5), baby.getZ(),
-                    45, 0.5, 0.5, 0.5, 0.01
-            );
-            server.playSound(null, baby.getBlockPos(),
-                    SquishSounds.SUGAR_POP,
-                    SoundCategory.PLAYERS,
-                    0.8f, 1.35f);
-
-            if (!user.getAbilities().creativeMode) stack.decrement(1);
-
-            user.sendMessage(Text.literal("...it worked?"), true);
-            return ActionResult.SUCCESS;
+        if (entity instanceof IronGolem golem) {
+            BabyIronGolemEntity baby = GameCompat.create(SquishEntities.BABY_IRON_GOLEM, world);
+            if (baby != null) baby.setPlayerCreated(golem.isPlayerCreated());
+            return replaceWithBaby(user, golem, baby, stack, 45, 0.5, 0.5, 0.8f, 1.35f);
         }
 
-        boolean alreadySquished = entity instanceof Squishable s && s.squish$isSquished();
-        if (alreadySquished) {
-            user.sendMessage(Text.literal("That mob is already squished!"), true);
-            return ActionResult.FAIL;
+        if (entity instanceof EnderMan enderman) {
+            return replaceWithBaby(user, enderman, GameCompat.create(SquishEntities.BABY_ENDERMAN, world), stack, 45, 0.5, 0.6, 0.8f, 1.35f);
         }
 
-        if (!(entity instanceof Squishable) && !(entity instanceof AnimalEntity)) {
-            return ActionResult.PASS;
+        if (entity instanceof Skeleton skeleton) {
+            return replaceWithBaby(user, skeleton, GameCompat.create(SquishEntities.BABY_SKELETON, world), stack, 45, 0.5, 0.5, 0.8f, 1.35f);
+        }
+
+        if (!(entity instanceof Squishable) && !(entity instanceof Animal)) {
+            return InteractionResult.PASS;
+        }
+
+        boolean squished = isSquishTarget(entity);
+        if (squished && entity instanceof AgeableMob ageable) {
+            int age = ageable.getAge();
+            ageable.setAge(-24000);
+            squished = ageable.isBaby();
+            if (!squished) ageable.setAge(age);
+        }
+
+        if (!squished) {
+            GameCompat.showMessage(user, Component.literal("That mob can't be squished!"));
+            return InteractionResult.FAIL;
         }
 
         if (entity instanceof Squishable squishable) {
             squishable.squish$setSquished(true);
         }
 
-        if (entity instanceof AnimalEntity animal) {
-            animal.setBreedingAge(-24000);
-        }
-
-        float hue = (System.currentTimeMillis() % 3000L) / 3000f;
-        int rgb = Color.HSBtoRGB(hue, 0.9f, 1.0f) & 0xFFFFFF;
-        float r = ((rgb >> 16) & 0xFF) / 255f;
-        float g = ((rgb >> 8) & 0xFF) / 255f;
-        float b = (rgb & 0xFF) / 255f;
-
-        ServerWorld server = (ServerWorld) world;
-        server.spawnParticles(
-                new DustParticleEffect(new Vector3f(r, g, b), 1.0f),
-                entity.getX(), entity.getBodyY(0.5), entity.getZ(),
+        ServerLevel server = (ServerLevel) world;
+        server.sendParticles(
+                GameCompat.dust(randomColor()),
+                entity.getX(), entity.getY(0.5), entity.getZ(),
                 25, 0.4, 0.4, 0.4, 0.01
         );
-        server.playSound(null, entity.getBlockPos(),
+        server.playSound(null, entity.blockPosition(),
                 SquishSounds.SUGAR_POP,
-                SoundCategory.PLAYERS,
+                SoundSource.PLAYERS,
                 0.6f, 1.8f);
+        stack.consume(1, user);
+        return InteractionResult.SUCCESS;
+    }
 
-        if (!user.getAbilities().creativeMode) stack.decrement(1);
+    private static InteractionResult replaceWithBaby(Player user, Mob mob, @Nullable Mob baby, ItemStack stack,
+                                                int particles, double spread, double spreadY, float volume, float pitch) {
+        if (baby == null) return InteractionResult.FAIL;
 
-        return ActionResult.SUCCESS;
+        ServerLevel server = (ServerLevel) mob.level();
+        baby.setNoAi(mob.isNoAi());
+        MobSwap.dropCarried(mob);
+        MobSwap.replace(mob, baby);
+
+        server.sendParticles(
+                GameCompat.dust(randomColor()),
+                baby.getX(), baby.getY(0.5), baby.getZ(),
+                particles, spread, spreadY, spread, 0.01
+        );
+        server.playSound(null, baby.blockPosition(),
+                SquishSounds.SUGAR_POP,
+                SoundSource.PLAYERS,
+                volume, pitch);
+
+        stack.consume(1, user);
+        GameCompat.showMessage(user, Component.literal("...it worked?"));
+        return InteractionResult.SUCCESS;
+    }
+
+    public static boolean isSquishTarget(LivingEntity entity) {
+        return entity instanceof Animal || entity instanceof Squid || entity instanceof Dolphin;
+    }
+
+    private static int randomColor() {
+        return Color.HSBtoRGB((System.currentTimeMillis() % 3000L) / 3000f, 0.9f, 1.0f) & 0xFFFFFF;
     }
 }

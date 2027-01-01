@@ -1,24 +1,17 @@
 package net.cozystudios.squish.mixin.entity;
 
 import net.cozystudios.squish.util.Squishable;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.passive.TurtleEntity;
-import net.minecraft.item.ItemConvertible;
+import net.minecraft.world.entity.animal.Turtle;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(TurtleEntity.class)
+@Mixin(Turtle.class)
 public abstract class TurtleEntitySquishMixin {
-
-    @Redirect(
-            method = "onGrowUp()V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/passive/TurtleEntity;dropItem(Lnet/minecraft/item/ItemConvertible;I)Lnet/minecraft/entity/ItemEntity;")
-    )
-    private ItemEntity squish$preventScuteDropOnUnsquish(TurtleEntity turtle, ItemConvertible item, int count) {
-        if (turtle instanceof Squishable squishable && squishable.squish$isUnsquishing()) {
-            return null;
-        }
-        return turtle.dropItem(item, count);
+    @Inject(method = "ageBoundaryReached", cancellable = true, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/animal/Turtle;isBaby()Z"))
+    private void squish$keepScuteOnUnsquish(CallbackInfo ci) {
+        if (((Squishable) this).squish$isUnsquishing()) ci.cancel();
     }
 }

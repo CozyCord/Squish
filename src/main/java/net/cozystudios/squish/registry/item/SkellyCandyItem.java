@@ -1,29 +1,29 @@
 package net.cozystudios.squish.registry.item;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public class SkellyCandyItem extends SquishBaseItem {
-    public SkellyCandyItem(Settings settings) {
+    public SkellyCandyItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        if (!world.isClient && user instanceof PlayerEntity player) {
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
+        if (!world.isClientSide() && user instanceof Player player) {
             int duration = 600;
-            StatusEffectInstance existingEffect = player.getStatusEffect(StatusEffects.RESISTANCE);
+            MobEffectInstance existingEffect = player.getEffect(MobEffects.DAMAGE_RESISTANCE);
             if (existingEffect != null) {
                 int newDuration = existingEffect.getDuration() + duration;
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, newDuration, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, newDuration, 0));
             } else {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, duration, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration, 0));
             }
         }
-        return super.finishUsing(stack, world, user);
+        return super.finishUsingItem(stack, world, user);
     }
 }

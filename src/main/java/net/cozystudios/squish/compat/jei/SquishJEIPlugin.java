@@ -1,88 +1,85 @@
+//? if jei {
 package net.cozystudios.squish.compat.jei;
 
-//? if <=1.20.4 {
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.helpers.IJeiHelpers;
-import mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe;
-import mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory;
+import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.cozystudios.squish.Squish;
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
-import net.minecraft.util.Identifier;
+import net.cozystudios.squish.registry.block.SquishBlocks;
+import net.cozystudios.squish.registry.item.SquishItems;
+import net.cozystudios.squish.registry.entity.CandyEssence;
+import net.cozystudios.squish.registry.entity.SquishEntities;
+import net.cozystudios.squish.util.SquishId;
+import net.cozystudios.squish.util.WardenHeart;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @JeiPlugin
 public class SquishJEIPlugin implements IModPlugin {
 
-    private static final Identifier ID = new Identifier(Squish.MOD_ID, "jei");
+    private static final ResourceLocation ID = SquishId.of("jei");
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return ID;
     }
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
-                new EssenceInfusionCategory(registration.getJeiHelpers().getGuiHelper())
-        );
+                new EssenceInfusionCategory(helper),
+                new BabyCategory(helper, BabyCategory.WARDEN, "warden_revival", new ItemStack(WardenHeart.get()), SquishEntities.BABY_WARDEN),
+                new BabyCategory(helper, BabyCategory.DRAGON, "dragon_hatching", new ItemStack(SquishBlocks.BABY_DRAGON_EGG), SquishEntities.BABY_ENDER_DRAGON),
+                new BabyCategory(helper, BabyCategory.WITHER, "wither_awakening", new ItemStack(SquishBlocks.BABY_WITHER_SKULL), SquishEntities.BABY_WITHER));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        IJeiHelpers helpers = registration.getJeiHelpers();
+        ItemStack essence = new ItemStack(SquishItems.SQUISH_ESSENCE);
+        ItemStack lollipop = new ItemStack(SquishItems.LOLLIPOP);
 
-        IVanillaRecipeFactory factory = helpers.getVanillaRecipeFactory();
-        ItemStack water = PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-        ItemStack shard = new ItemStack(RegistryHelper.HARDENED_SUGAR_SHARD);
-        ItemStack essence = new ItemStack(RegistryHelper.SQUISH_ESSENCE);
-        IJeiBrewingRecipe brew = factory.createBrewingRecipe(
-                List.of(shard),
-                List.of(water),
-                essence
-        );
-        registration.addRecipes(RecipeTypes.BREWING, List.of(brew));
+        registration.addRecipes(RecipeTypes.BREWING, List.of(registration.getVanillaRecipeFactory().createBrewingRecipe(
+                List.of(new ItemStack(SquishItems.HARDENED_SUGAR_SHARD)),
+                PotionContents.createItemStack(Items.POTION, Potions.WATER),
+                essence,
+                SquishId.of("squish_essence"))));
 
-        ItemStack lollipop = new ItemStack(RegistryHelper.LOLLIPOP);
-        List<EssenceInfusionRecipe> infusions = List.of(
-                new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.SQUISH_ESSENCE),
-                        lollipop,
-                        new ItemStack(RegistryHelper.SQUISH_CANDY)),
-                new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.EXPLOSIVE_ESSENCE),
-                        lollipop,
-                        new ItemStack(RegistryHelper.EXPLOSIVE_CANDY)),
-                new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.POPPY_ESSENCE),
-                        lollipop,
-                        new ItemStack(RegistryHelper.POPPY_CANDY)),
-                new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.ENDER_ESSENCE),
-                        lollipop,
-                        new ItemStack(RegistryHelper.ENDER_CANDY)),
-                new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.SKELLY_ESSENCE),
-                        lollipop,
-                        new ItemStack(RegistryHelper.SKELLY_CANDY))
-        );
+        List<EssenceInfusionRecipe> infusions = new ArrayList<>();
+        infusions.add(new EssenceInfusionRecipe(essence, lollipop, new ItemStack(SquishItems.SQUISH_CANDY)));
+        for (CandyEssence candy : CandyEssence.values()) {
+            infusions.add(new EssenceInfusionRecipe(new ItemStack(candy.getItem()), lollipop, new ItemStack(candy.getCandy())));
+        }
         registration.addRecipes(EssenceInfusionCategory.TYPE, infusions);
+
+        registration.addRecipes(BabyCategory.WARDEN, List.of(new BabyRecipe(new ItemStack(WardenHeart.get()), List.of(), essence)));
+        registration.addRecipes(BabyCategory.DRAGON, List.of(new BabyRecipe(new ItemStack(SquishBlocks.BABY_DRAGON_EGG), List.of(), essence)));
+        registration.addRecipes(BabyCategory.WITHER, List.of(new BabyRecipe(new ItemStack(SquishBlocks.BABY_WITHER_SKULL), getSummonBases(), essence)));
+    }
+
+    private static List<ItemStack> getSummonBases() {
+        List<ItemStack> bases = new ArrayList<>();
+        BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.WITHER_SUMMON_BASE_BLOCKS).forEach(block -> {
+            ItemStack stack = new ItemStack(block.value());
+            if (!stack.isEmpty()) bases.add(stack);
+        });
+        return bases;
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(RegistryHelper.LOLLIPOP), EssenceInfusionCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(SquishItems.LOLLIPOP), EssenceInfusionCategory.TYPE);
     }
 }
-//?} else {
-/*public class SquishJEIPlugin {}
-*///?}
+//?}

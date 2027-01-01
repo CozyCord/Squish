@@ -1,10 +1,18 @@
 package net.cozystudios.squish.registry.item;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+//? if <1.21.2 {
+import net.minecraft.world.InteractionResultHolder;
+//?}
 
 public class SquishBaseItem extends Item {
     protected static final int MAGENTA = 0xDF3C73;
@@ -14,20 +22,46 @@ public class SquishBaseItem extends Item {
     protected static final int DARK_GRAY = 0x555555;
     protected static final int ENDER_PURPLE = 0xCC00FA;
     protected static final int SKELETON_WHITE = 0xE0DED8;
+    protected static final int SCULK_TEAL = 0x009295;
+    protected static final int DRAGON_PURPLE = 0x9600BC;
+    protected static final int WITHER_GRAY = 0x8A8A94;
 
-    public SquishBaseItem(Settings settings) {
+    public SquishBaseItem(Properties settings) {
         super(settings);
     }
 
-    //? if >1.20.4 {
-    /*@Override
-    public Text getName(ItemStack stack) {
-        Text original = super.getName(stack);
-        return applySquishStyle(original);
+    @Override
+    public Component getName(ItemStack stack) {
+        return applySquishStyle(super.getName(stack));
     }
-    *///?}
 
-    public static Text applySquishStyle(Text original) {
+    //? if >=1.21.2 {
+    /*@Override
+    public final InteractionResult use(Level world, Player user, InteractionHand hand) {
+        return this.onUse(world, user, hand);
+    }
+
+    protected InteractionResult onUse(Level world, Player user, InteractionHand hand) {
+        return super.use(world, user, hand);
+    }
+    *///?} else {
+    @Override
+    public final InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        InteractionResult result = this.onUse(world, user, hand);
+        return new InteractionResultHolder<>(result, user.getItemInHand(hand));
+    }
+
+    protected InteractionResult onUse(Level world, Player user, InteractionHand hand) {
+        return super.use(world, user, hand).getResult();
+    }
+    //?}
+    
+
+    public static boolean isEdible(ItemStack stack) {
+        return stack.getItem() instanceof SquishBaseItem && stack.has(DataComponents.FOOD);
+    }
+
+    public static Component applySquishStyle(Component original) {
         String plainString = original.getString();
         String plain = plainString.toLowerCase();
 
@@ -43,15 +77,21 @@ public class SquishBaseItem extends Item {
             color = TNT_RED;
         } else if (plain.contains("bitter")) {
             color = DARK_GRAY;
+        } else if (plain.contains("dragon")) {
+            color = DRAGON_PURPLE;
+        } else if (plain.contains("wither")) {
+            color = WITHER_GRAY;
         } else if (plain.contains("ender")) {
             color = ENDER_PURPLE;
         } else if (plain.contains("skelly")) {
             color = SKELETON_WHITE;
+        } else if (plain.contains("sculk") || plain.contains("warden")) {
+            color = SCULK_TEAL;
         }
 
         final int finalColor = color;
-        return Text.literal(plainString)
-                .formatted(Formatting.BOLD)
-                .styled(style -> style.withColor(TextColor.fromRgb(finalColor)));
+        return Component.literal(plainString)
+                .withStyle(ChatFormatting.BOLD)
+                .withStyle(style -> style.withColor(TextColor.fromRgb(finalColor)));
     }
 }

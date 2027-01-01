@@ -1,84 +1,56 @@
 package net.cozystudios.squish;
 
-//? if fabric {
-import net.cozystudios.squish.event.EntityInteractHandler;
-import net.cozystudios.squish.event.PlayerJoinHandler;
-import net.cozystudios.squish.registry.item.ExplosiveCandyItem;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-//? }
-
-//? if forge {
-/*import net.cozystudios.squish.event.EntityInteractHandler;
-import net.cozystudios.squish.event.PlayerJoinHandler;
-import net.cozystudios.squish.loader.forge.RegistryHelper;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-*///? }
-
+import net.cozystudios.squish.event.BossRewardHandler;
+import net.cozystudios.squish.event.CompanionTravelHandler;
+import net.cozystudios.squish.registry.block.SquishBlocks;
 import net.cozystudios.squish.registry.block.entity.SquishBlockEntities;
+import net.cozystudios.squish.registry.effect.SquishEffects;
 import net.cozystudios.squish.registry.entity.SquishEntities;
-import net.cozystudios.squish.event.SugarRushScaleHandler;
+import net.cozystudios.squish.registry.item.ExplosiveCandyItem;
+import net.cozystudios.squish.registry.item.SquishItemGroup;
+import net.cozystudios.squish.registry.item.SquishItems;
 import net.cozystudios.squish.registry.sound.SquishSounds;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-//? if fabric {
-public class Squish implements ModInitializer {
-//? }
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-//? if forge {
-/*@Mod("squish")
-public class Squish {
-*///? }
+public final class Squish {
+
     public static final String MOD_ID = "squish";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    //? if fabric {
-    @Override
-    public void onInitialize() {
-    //? }
+    private static final Map<ResourceKey<? extends Registry<?>>, Runnable> CONTENT = new LinkedHashMap<>();
 
-    //? if forge {
-    /*public Squish(final FMLJavaModLoadingContext context) {
-    *///? }
-        LOGGER.info("Squish Initialized");
-        try {
-            Class.forName("net.cozystudios.squish.loader.fabric.RegistryHelper")
-                .getMethod("register")
-                .invoke(null);
-        } catch (ClassNotFoundException e) {
-            try {
-                Class.forName("net.cozystudios.squish.loader.forge.RegistryHelper")
-                    .getMethod("register")
-                    .invoke(null);
-            } catch (ClassNotFoundException ex) {
-                LOGGER.warn("No RegistryHelper found for fabric or forge; skipping registry registration");
-            } catch (Exception ex) {
-                LOGGER.warn("Failed to invoke forge RegistryHelper.register()", ex);
-            }
-        } catch (Exception e) {
-            LOGGER.warn("Failed to invoke fabric RegistryHelper.register()", e);
-        }
-        SquishBlockEntities.register();
-        SquishEntities.register();
-        SquishSounds.register();
-        SugarRushScaleHandler.register();
+    static {
+        CONTENT.put(Registries.SOUND_EVENT, SquishSounds::register);
+        CONTENT.put(Registries.MOB_EFFECT, SquishEffects::register);
+        CONTENT.put(Registries.BLOCK, SquishBlocks::register);
+        CONTENT.put(Registries.ENTITY_TYPE, SquishEntities::register);
+        CONTENT.put(Registries.ITEM, SquishItems::register);
+        CONTENT.put(Registries.BLOCK_ENTITY_TYPE, SquishBlockEntities::register);
+        CONTENT.put(Registries.CREATIVE_MODE_TAB, SquishItemGroup::register);
+    }
 
-        //? if fabric {
-        UseEntityCallback.EVENT.register(EntityInteractHandler::onEntityInteract);
-        ServerPlayConnectionEvents.JOIN.register(PlayerJoinHandler::handleJoin);
-        ServerTickEvents.END_WORLD_TICK.register(world -> ExplosiveCandyItem.tickExplosions(world));
-        //? }
+    private Squish() {}
 
-        //? if forge {
-        /*MinecraftForge.EVENT_BUS.addListener(EntityInteractHandler::onEntityInteract);
-        MinecraftForge.EVENT_BUS.addListener(PlayerJoinHandler::handleJoin);
-        *///? }
+    public static void registerAll() {
+        CONTENT.values().forEach(Runnable::run);
+    }
+
+    public static void register(ResourceKey<? extends Registry<?>> registry) {
+        Runnable content = CONTENT.get(registry);
+        if (content != null) content.run();
+    }
+
+    public static void onServerTick(MinecraftServer server) {
+        BossRewardHandler.tick(server);
+        CompanionTravelHandler.tick(server);
+        ExplosiveCandyItem.tickExplosions(server);
     }
 }

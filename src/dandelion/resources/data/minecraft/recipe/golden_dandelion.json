@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:true"
+      }
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:never"
+    }
+  ],
+  "forge:condition": {
+    "type": "forge:false"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:dandelion"
+  ],
+  "result": {
+    "id": "minecraft:dandelion"
+  }
+}

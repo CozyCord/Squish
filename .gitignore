@@ -6,7 +6,7 @@ build/
 **/build/
 out/
 classes/
-versions/*-*/**
+finished-jars/
 !gradle-wrapper.jar
 
 # eclipse
