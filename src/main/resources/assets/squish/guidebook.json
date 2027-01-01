@@ -34,12 +34,25 @@
       "text": "Craft a Lollipop using a Hardened Sugar Shard and a Stick. It provides quick hunger and saturation, but it's also a key ingredient for making Squish Candy!"
     },
     {
+      "type": "crafting",
+      "ingredients": [
+        "squish:hardened_sugar_shard",
+        "minecraft:stick"
+      ],
+      "result": "squish:lollipop"
+    },
+    {
       "type": "spotlight",
       "title": "Squish Candy",
       "item": "squish:squish_candy",
-      "text": "Throw Lollipops on the ground and splash them with Squish Essence to magically transform them into Squish Candy! Use these on your pets or animals by shift right clicking them to keep them babies forever. But beware... if you eat one yourself, things might get a bit crazy! Splash with more Squish Essence to up the Infusion level to make the Sugar Rush effect last longer!",
+      "text": "Throw Lollipops on the ground and splash them with Squish Essence to magically transform them into Squish Candy!",
       "chapter": "Squish Candy",
       "icon": "squish:squish_candy"
+    },
+    {
+      "type": "text",
+      "title": "Using It",
+      "text": "Use these on your pets or animals by shift right clicking them to keep them babies forever. But beware... if you eat one yourself, things might get a bit crazy! Splash with more Squish Essence to up the Infusion level to make the Sugar Rush effect last longer!"
     },
     {
       "type": "spotlight",
@@ -263,7 +276,7 @@
       "type": "entity",
       "title": "Baby Ender Dragon",
       "entity": "squish:baby_ender_dragon",
-      "scale": 0.8,
+      "scale": 0.68,
       "offset": 0.1,
       "text": "Tame it with Dragon Candy! It fights for you and loves napping on your head."
     },

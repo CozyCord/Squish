@@ -36,12 +36,18 @@ public class GuidebookScreen extends Screen {
     private static final int TITLE = 0xFF8A0F3C;
     private static final int TEXT = 0xFF000000;
     private static final int LINK = 0xFFC2185B;
-    private static final int SLOT = 0x30800040;
-    private static final int SLOT_EDGE = 0x80800040;
+    private static final int ARROW_TOP = HEIGHT + 3;
+    private static final int BACK = 15;
+    private static final int HOME = 129;
+    private static final int FORWARD = 243;
     private static final int CONTENTS_TOP = 16;
-    private static final int CONTENTS_STEP = 13;
+    private static final int CONTENTS_STEP = 17;
+    private static final int CONTENTS_ROWS = 7;
+    private static final int SCROLL_TOP = 139;
     private static final int KEY_RIGHT = 262;
     private static final int KEY_LEFT = 263;
+    private static final int KEY_DOWN = 264;
+    private static final int KEY_UP = 265;
 
     private static int lastSpread;
 
@@ -50,6 +56,7 @@ public class GuidebookScreen extends Screen {
     private final Map<String, LivingEntity> entities = new HashMap<>();
     private ItemStack hovered = ItemStack.EMPTY;
     private int spread;
+    private int scroll;
     private int left;
     private int top;
 
@@ -124,10 +131,19 @@ public class GuidebookScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return scrollY != 0.0 && this.turnTo(this.spread + (scrollY < 0.0 ? 1 : -1));
+        return scrollY != 0.0 && this.wheel(mouseX, mouseY, scrollY < 0.0 ? 1 : -1);
+    }
+
+    private boolean wheel(double mouseX, double mouseY, int direction) {
+        if (this.spread == 0 && this.getMaxScroll() > 0 && this.isOver(mouseX, mouseY, this.left + RIGHT_PAGE, this.top + PAGE_TOP, PAGE_WIDTH, PAGE_HEIGHT)) {
+            return this.scrollTo(this.scroll + direction);
+        }
+        return this.turnTo(this.spread + direction);
     }
 
     private boolean press(int key) {
+        if (this.spread == 0 && key == KEY_DOWN) return this.scrollTo(this.scroll + 1);
+        if (this.spread == 0 && key == KEY_UP) return this.scrollTo(this.scroll - 1);
         if (key == KEY_RIGHT) return this.turnTo(this.spread + 1);
         return key == KEY_LEFT && this.turnTo(this.spread - 1);
     }
@@ -137,8 +153,10 @@ public class GuidebookScreen extends Screen {
         if (this.spread < this.getLastSpread() && this.isOverArrow(mouseX, mouseY, false)) return this.turnTo(this.spread + 1);
         if (this.spread > 0 && this.isOverHome(mouseX, mouseY)) return this.turnTo(0);
         if (this.spread == 0) {
-            for (int i = 0; i < this.chapters.size(); i++) {
-                if (this.isOverChapter(mouseX, mouseY, i)) return this.turnTo(this.chapters.get(i) / 2 + 1);
+            if (this.scroll > 0 && this.isOverScroll(mouseX, mouseY, true)) return this.scrollTo(this.scroll - 1);
+            if (this.scroll < this.getMaxScroll() && this.isOverScroll(mouseX, mouseY, false)) return this.scrollTo(this.scroll + 1);
+            for (int row = 0; row < this.getVisibleRows(); row++) {
+                if (this.isOverRow(mouseX, mouseY, row)) return this.turnTo(this.chapters.get(this.scroll + row) / 2 + 1);
             }
         }
         return false;
@@ -152,6 +170,20 @@ public class GuidebookScreen extends Screen {
         return true;
     }
 
+    private boolean scrollTo(int scroll) {
+        if (scroll < 0 || scroll > this.getMaxScroll()) return false;
+        this.scroll = scroll;
+        return true;
+    }
+
+    private int getMaxScroll() {
+        return Math.max(0, this.chapters.size() - CONTENTS_ROWS);
+    }
+
+    private int getVisibleRows() {
+        return Math.min(CONTENTS_ROWS, this.chapters.size());
+    }
+
     private int getLastSpread() {
         return (this.book.pages.size() + 1) / 2;
     }
@@ -161,15 +193,19 @@ public class GuidebookScreen extends Screen {
     }
 
     private boolean isOverArrow(double mouseX, double mouseY, boolean back) {
-        return this.isOver(mouseX, mouseY, this.left + (back ? 13 : WIDTH - 31), this.top + HEIGHT - 6, 18, 10);
+        return this.isOver(mouseX, mouseY, this.left + (back ? BACK : FORWARD), this.top + ARROW_TOP, 14, 9);
     }
 
     private boolean isOverHome(double mouseX, double mouseY) {
-        return this.isOver(mouseX, mouseY, this.left + WIDTH / 2 - 9, this.top + HEIGHT - 5, 18, 9);
+        return this.isOver(mouseX, mouseY, this.left + HOME, this.top + ARROW_TOP, 15, 9);
     }
 
-    private boolean isOverChapter(double mouseX, double mouseY, int chapter) {
-        return this.isOver(mouseX, mouseY, this.left + RIGHT_PAGE, this.top + PAGE_TOP + CONTENTS_TOP + chapter * CONTENTS_STEP, PAGE_WIDTH, CONTENTS_STEP);
+    private boolean isOverScroll(double mouseX, double mouseY, boolean up) {
+        return this.isOver(mouseX, mouseY, this.left + RIGHT_PAGE + PAGE_WIDTH / 2 + (up ? -13 : 2), this.top + PAGE_TOP + SCROLL_TOP, 11, 7);
+    }
+
+    private boolean isOverRow(double mouseX, double mouseY, int row) {
+        return this.isOver(mouseX, mouseY, this.left + RIGHT_PAGE, this.top + PAGE_TOP + CONTENTS_TOP + row * CONTENTS_STEP, PAGE_WIDTH, CONTENTS_STEP);
     }
 
     private void draw(GuiCanvas canvas, int mouseX, int mouseY) {
@@ -186,14 +222,14 @@ public class GuidebookScreen extends Screen {
             int page = (this.spread - 1) * 2;
             this.drawPage(canvas, page, leftPage, pageTop, mouseX, mouseY);
             this.drawPage(canvas, page + 1, rightPage, pageTop, mouseX, mouseY);
-            this.drawTexture(canvas, this.left + WIDTH / 2 - 9, this.top + HEIGHT - 5, this.isOverHome(mouseX, mouseY) ? 326 : 308, 0, 18, 9);
+            this.drawTexture(canvas, this.left + HOME, this.top + ARROW_TOP, this.isOverHome(mouseX, mouseY) ? 292 : 276, 24, 15, 9);
         }
 
         if (this.spread > 0) {
-            this.drawTexture(canvas, this.left + 13, this.top + HEIGHT - 6, this.isOverArrow(mouseX, mouseY, true) ? 290 : 272, 10, 18, 10);
+            this.drawTexture(canvas, this.left + BACK, this.top + ARROW_TOP, this.isOverArrow(mouseX, mouseY, true) ? 292 : 276, 12, 14, 9);
         }
         if (this.spread < this.getLastSpread()) {
-            this.drawTexture(canvas, this.left + WIDTH - 31, this.top + HEIGHT - 6, this.isOverArrow(mouseX, mouseY, false) ? 290 : 272, 0, 18, 10);
+            this.drawTexture(canvas, this.left + FORWARD, this.top + ARROW_TOP, this.isOverArrow(mouseX, mouseY, false) ? 292 : 276, 0, 14, 9);
         }
         if (!this.hovered.isEmpty()) canvas.tooltip(this.hovered, mouseX, mouseY);
     }
@@ -207,11 +243,17 @@ public class GuidebookScreen extends Screen {
 
     private void drawContents(GuiCanvas canvas, int x, int y, int mouseX, int mouseY) {
         this.drawTitle(canvas, Component.translatable("gui.squish.guidebook.contents"), x, y);
-        for (int i = 0; i < this.chapters.size(); i++) {
-            Guidebook.Page page = this.book.pages.get(this.chapters.get(i));
-            int row = y + CONTENTS_TOP + i * CONTENTS_STEP;
-            canvas.item(getStack(page.icon), x, row - 1);
-            canvas.text(Component.literal(page.chapter), x + 20, row + 3, this.isOverChapter(mouseX, mouseY, i) ? LINK : TEXT);
+        for (int row = 0; row < this.getVisibleRows(); row++) {
+            Guidebook.Page page = this.book.pages.get(this.chapters.get(this.scroll + row));
+            int rowTop = y + CONTENTS_TOP + row * CONTENTS_STEP;
+            canvas.item(getStack(page.icon), x, rowTop);
+            canvas.text(Component.literal(page.chapter), x + 20, rowTop + 4, this.isOverRow(mouseX, mouseY, row) ? LINK : TEXT);
+        }
+        if (this.scroll > 0) {
+            this.drawTexture(canvas, x + PAGE_WIDTH / 2 - 13, y + SCROLL_TOP, this.isOverScroll(mouseX, mouseY, true) ? 292 : 276, 36, 11, 7);
+        }
+        if (this.scroll < this.getMaxScroll()) {
+            this.drawTexture(canvas, x + PAGE_WIDTH / 2 + 2, y + SCROLL_TOP, this.isOverScroll(mouseX, mouseY, false) ? 292 : 276, 46, 11, 7);
         }
     }
 
@@ -224,7 +266,7 @@ public class GuidebookScreen extends Screen {
             case "spotlight" -> {
                 ItemStack stack = getStack(page.item);
                 this.drawTitle(canvas, Component.literal(page.title), x, y);
-                this.drawSlot(canvas, stack, x + PAGE_WIDTH / 2 - 8, y + 16, mouseX, mouseY);
+                this.drawSlot(canvas, stack, x + PAGE_WIDTH / 2 - 8, y + 18, mouseX, mouseY);
                 start = 40;
             }
             case "crafting" -> {
@@ -233,9 +275,9 @@ public class GuidebookScreen extends Screen {
             }
             case "entity" -> {
                 this.drawTitle(canvas, Component.literal(page.title), x, y);
-                this.drawTexture(canvas, x + PAGE_WIDTH / 2 - 53, y + 12, 405, 149, 106, 106);
-                this.drawEntity(canvas, page, x, y + 12, mouseX, mouseY);
-                start = 119;
+                this.drawTexture(canvas, x + PAGE_WIDTH / 2 - 53, y + 17, 276, 86, 106, 86);
+                this.drawEntity(canvas, page, x, y + 17, mouseX, mouseY);
+                start = 106;
             }
             default -> {
                 if (!page.title.isEmpty()) {
@@ -256,7 +298,7 @@ public class GuidebookScreen extends Screen {
             ItemStack stack = slot < page.ingredients.size() ? getStack(page.ingredients.get(slot)) : ItemStack.EMPTY;
             this.drawSlot(canvas, stack, grid + slot % 3 * 19, gridTop + slot / 3 * 19, mouseX, mouseY);
         }
-        canvas.text(Component.literal("→"), x + 69, gridTop + 23, TEXT);
+        this.drawTexture(canvas, x + 67, gridTop + 23, 276, 0, 14, 9);
         this.drawSlot(canvas, result, x + 89, gridTop + 19, mouseX, mouseY);
     }
 
@@ -264,13 +306,11 @@ public class GuidebookScreen extends Screen {
         LivingEntity entity = this.getEntity(page.entity);
         if (entity == null) return;
         entity.tickCount = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.tickCount;
-        canvas.entity(entity, x + PAGE_WIDTH / 2 - 50, y + 3, 100, 100, (int) (60.0F * page.scale), mouseX, mouseY);
+        canvas.entity(entity, x + PAGE_WIDTH / 2 - 49, y + 4, 98, 78, (int) (52.0F * page.scale), mouseX, mouseY);
     }
 
     private void drawSlot(GuiCanvas canvas, ItemStack stack, int x, int y, int mouseX, int mouseY) {
-        canvas.fill(x - 1, y - 1, 18, 18, SLOT_EDGE);
-        canvas.fill(x, y, 16, 16, 0xFFFFF8E8);
-        canvas.fill(x, y, 16, 16, SLOT);
+        this.drawTexture(canvas, x - 1, y - 1, 276, 56, 18, 18);
         if (stack.isEmpty()) return;
         canvas.item(stack, x, y);
         if (this.isOver(mouseX, mouseY, x, y, 16, 16)) this.hovered = stack;
@@ -282,7 +322,7 @@ public class GuidebookScreen extends Screen {
     }
 
     private void drawSeparator(GuiCanvas canvas, int x, int y) {
-        this.drawTexture(canvas, x + PAGE_WIDTH / 2 - 55, y, 140, 180, 110, 3);
+        this.drawTexture(canvas, x + PAGE_WIDTH / 2 - 55, y - 1, 276, 78, 110, 5);
     }
 
     private void drawTexture(GuiCanvas canvas, int x, int y, int u, int v, int width, int height) {
