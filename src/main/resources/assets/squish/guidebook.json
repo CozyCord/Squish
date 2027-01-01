@@ -1,0 +1,325 @@
+{
+  "title": "Squish Manual",
+  "subtitle": "Official Squish Guide",
+  "intro": "Welcome to the Squish mod! Learn all about sugar crafting, candy effects, and how to keep your pets small and adorable forever!",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Squish introduces a new sugary way to make your pets and animals stay babies forever! Maybe adds some sweet treats along the way too!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Melted Sugar",
+      "item": "squish:melted_sugar",
+      "text": "Melt sugar over a campfire to create Melted Sugar! It can be placed to harden into Hardened Sugar after about a minute. You can also wax it with Honeycomb to keep it from hardening. Unwax with any axe.",
+      "chapter": "Sugar Crafting",
+      "icon": "squish:melted_sugar"
+    },
+    {
+      "type": "spotlight",
+      "title": "Hardened Sugar Shard",
+      "item": "squish:hardened_sugar_shard",
+      "text": "Breaking Hardened Sugar yields Hardened Sugar Shards! Use a Fortune pickaxe to get even more. You can also break Hardened Sugar with a Silk Touch pickaxe to use it as a building block (or craft into 4 shards)."
+    },
+    {
+      "type": "spotlight",
+      "title": "Squish Essence",
+      "item": "squish:squish_essence",
+      "text": "To brew Squish Essence, place a Hardened Sugar Shard and Bottles of Water into a Brewing Stand. Make sure you have blaze powder! This shimmering liquid is essential to all Squish-based recipes!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Lollipop",
+      "item": "squish:lollipop",
+      "text": "Craft a Lollipop using a Hardened Sugar Shard and a Stick. It provides quick hunger and saturation, but it's also a key ingredient for making Squish Candy!"
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "squish:hardened_sugar_shard",
+        "minecraft:stick"
+      ],
+      "result": "squish:lollipop"
+    },
+    {
+      "type": "spotlight",
+      "title": "Squish Candy",
+      "item": "squish:squish_candy",
+      "text": "Throw Lollipops on the ground and splash them with Squish Essence to magically transform them into Squish Candy!",
+      "chapter": "Squish Candy",
+      "icon": "squish:squish_candy"
+    },
+    {
+      "type": "text",
+      "title": "Using It",
+      "text": "Use these on your pets or animals by shift right clicking them to keep them babies forever. But beware... if you eat one yourself, things might get a bit crazy! Splash with more Squish Essence to up the Infusion level to make the Sugar Rush effect last longer!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Bitter Sugar Shard",
+      "item": "squish:bitter_sugar_shard",
+      "text": "Smelt or smoke a Hardened Sugar Shard to create a Bitter Sugar Shard. This darkened sugar is used to create Bitter Candy!",
+      "chapter": "Bitter Candy",
+      "icon": "squish:bitter_candy"
+    },
+    {
+      "type": "spotlight",
+      "title": "Bitter Candy",
+      "item": "squish:bitter_candy",
+      "text": "Craft a Bitter Candy using a Bitter Sugar Shard and a Stick. Shift right-click on a squished animal to reverse the effect and grow them back to adult size! Eating it yourself is not recommended!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Explosive Essence",
+      "item": "squish:explosive_essence",
+      "text": "Combine Gunpowder with Squish Essence in a crafting table to create this volatile concoction! Throw it at Lollipops on the ground to transform them into Explosive Candy.",
+      "chapter": "Baby Creeper",
+      "icon": "squish:explosive_essence"
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:gunpowder",
+        "squish:squish_essence"
+      ],
+      "result": "squish:explosive_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Explosive Candy",
+      "item": "squish:explosive_candy",
+      "text": "This dangerous treat can tame Baby Creepers! Feed it to a Baby Creeper to make it your loyal companion. Don't Eat. Don't do it. Do not do it. Don't."
+    },
+    {
+      "type": "entity",
+      "title": "Baby Creeper",
+      "entity": "squish:baby_creeper",
+      "scale": 1.15,
+      "offset": 0,
+      "text": "Shift right-click a Creeper with Squish Candy. It promises not to explode!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Poppy Essence",
+      "item": "squish:poppy_essence",
+      "text": "Combine a Poppy with Squish Essence in a crafting table to create this floral elixir! Throw it at Lollipops on the ground to transform them into Poppy Candy.",
+      "chapter": "Baby Iron Golem",
+      "icon": "squish:poppy_essence"
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:poppy",
+        "squish:squish_essence"
+      ],
+      "result": "squish:poppy_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Poppy Candy",
+      "item": "squish:poppy_candy",
+      "text": "This treat can tame Baby Iron Golems! Feed it to a Baby Iron Golem to make it your loyal friend. Eating it yourself grants 30 seconds of Regeneration II!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Iron Golem",
+      "entity": "squish:baby_iron_golem",
+      "scale": 0.95,
+      "offset": 0.1,
+      "text": "Shift right-click an Iron Golem with Squish Candy. A tiny metal buddy that follows you!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Ender Essence",
+      "item": "squish:ender_essence",
+      "text": "Combine an Ender Pearl with Squish Essence in a crafting table to create this mystical elixir! Throw it at Lollipops on the ground to transform them into Ender Candy.",
+      "chapter": "Baby Enderman",
+      "icon": "squish:ender_essence"
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:ender_pearl",
+        "squish:squish_essence"
+      ],
+      "result": "squish:ender_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Ender Candy",
+      "item": "squish:ender_candy",
+      "text": "This treat can tame Baby Endermen! Feed it to a Baby Enderman to make it your loyal companion. Eating it yourself will teleport you randomly, just like a Chorus Fruit!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Enderman",
+      "entity": "squish:baby_enderman",
+      "scale": 1.0,
+      "offset": 0.05,
+      "text": "Shift right-click an Enderman with Squish Candy. It doesn't mind being looked at!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Skelly Essence",
+      "item": "squish:skelly_essence",
+      "text": "Combine a Bone with Squish Essence in a crafting table to create this skeletal concoction! Throw it at Lollipops on the ground to transform them into Skelly Candy.",
+      "chapter": "Baby Skeleton",
+      "icon": "squish:skelly_essence"
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:bone",
+        "squish:squish_essence"
+      ],
+      "result": "squish:skelly_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Skelly Candy",
+      "item": "squish:skelly_candy",
+      "text": "This treat can tame Baby Skeletons! Feed it to a Baby Skeleton to make it your loyal companion. Eating it yourself grants 30 seconds of Resistance!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Skeleton",
+      "entity": "squish:baby_skeleton",
+      "scale": 0.95,
+      "offset": 0.05,
+      "text": "Shift right-click a Skeleton with Squish Candy. A little pile of bones that loves you!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Warden Heart",
+      "item": "squish:warden_heart",
+      "text": "Help take down a Warden and its heart finds its way to you! Everyone who dealt at least 15 hearts of damage gets their own. You can't squish a living Warden, it's way too angry for candy!",
+      "without_mod": "deeperdarker",
+      "chapter": "Baby Warden",
+      "icon": "squish:warden_heart"
+    },
+    {
+      "type": "spotlight",
+      "title": "Heart of the Deep",
+      "item": "deeperdarker:heart_of_the_deep",
+      "text": "Help take down a Warden and its heart finds its way to you! Everyone who dealt at least 15 hearts of damage gets their own. You can't squish a living Warden, it's way too angry for candy!",
+      "mod": "deeperdarker",
+      "chapter": "Baby Warden",
+      "icon": "deeperdarker:heart_of_the_deep"
+    },
+    {
+      "type": "text",
+      "title": "Bringing It Back",
+      "text": "Drop the heart on the ground and throw Squish Essence at it, then watch a Baby Warden dig its way out! If your Baby Warden falls in battle, it drops its heart so you can bring it back. Shift right-clicking it with Bitter Candy turns it back into a heart too."
+    },
+    {
+      "type": "spotlight",
+      "title": "Sculk Essence",
+      "item": "squish:sculk_essence",
+      "text": "Combine an Echo Shard with Squish Essence in a crafting table to create this eerie elixir! Throw it at Lollipops on the ground to transform them into Sculk Candy."
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:echo_shard",
+        "squish:squish_essence"
+      ],
+      "result": "squish:sculk_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Sculk Candy",
+      "item": "squish:sculk_candy",
+      "text": "This treat can tame Baby Wardens! Feed it to a Baby Warden to make it your loyal companion, or to heal one that got hurt. Eating it yourself grants 15 seconds of Strength III, but everything goes dark!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Warden",
+      "entity": "squish:baby_warden",
+      "scale": 0.66,
+      "offset": 0.12,
+      "text": "Tame it with Sculk Candy and it fights monsters by your side, sonic boom and all!"
+    },
+    {
+      "type": "spotlight",
+      "title": "Baby Dragon Egg",
+      "item": "squish:baby_dragon_egg",
+      "text": "Help take down the Ender Dragon and a Baby Dragon Egg finds its way to you! Everyone who hurt the dragon or broke an End Crystal gets their own, every single time.",
+      "chapter": "Baby Ender Dragon",
+      "icon": "squish:baby_dragon_egg"
+    },
+    {
+      "type": "text",
+      "title": "Hatching It",
+      "text": "Place the egg or drop it on the ground, then throw Squish Essence at it and watch a Baby Ender Dragon hatch! If your dragon falls in battle, it leaves its egg behind so you can hatch it again. Shift right-clicking it with Bitter Candy turns it back into an egg too."
+    },
+    {
+      "type": "spotlight",
+      "title": "Dragon Essence",
+      "item": "squish:dragon_essence",
+      "text": "Combine Dragon's Breath with Squish Essence in a crafting table to create this otherworldly elixir! Throw it at Lollipops on the ground to transform them into Dragon Candy."
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:dragon_breath",
+        "squish:squish_essence"
+      ],
+      "result": "squish:dragon_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Dragon Candy",
+      "item": "squish:dragon_candy",
+      "text": "This treat can tame Baby Ender Dragons! Feed it to a Baby Ender Dragon to make it your loyal companion, or to heal one that got hurt. Eating it yourself launches you into the sky, then lets you float back down!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Ender Dragon",
+      "entity": "squish:baby_ender_dragon",
+      "scale": 0.68,
+      "offset": 0.1,
+      "text": "Tame it with Dragon Candy! It fights for you and loves napping on your head."
+    },
+    {
+      "type": "spotlight",
+      "title": "Baby Wither Skull",
+      "item": "squish:baby_wither_skull",
+      "text": "Help take down a Wither and a Baby Wither Skull finds its way to you! Everyone who dealt at least 15 hearts of damage gets their own, every single time.",
+      "chapter": "Baby Wither",
+      "icon": "squish:baby_wither_skull"
+    },
+    {
+      "type": "text",
+      "title": "Waking It Up",
+      "text": "Place the skull on Soul Sand or Soul Soil, then throw Squish Essence at it and watch a Baby Wither build itself! If your Baby Wither falls in battle, it leaves its skull behind so you can wake it up again. Shift right-clicking it with Bitter Candy turns it back into a skull too."
+    },
+    {
+      "type": "spotlight",
+      "title": "Wither Essence",
+      "item": "squish:wither_essence",
+      "text": "Combine a Wither Rose with Squish Essence in a crafting table to create this gloomy elixir! Throw it at Lollipops on the ground to transform them into Wither Candy."
+    },
+    {
+      "type": "crafting",
+      "ingredients": [
+        "minecraft:wither_rose",
+        "squish:squish_essence"
+      ],
+      "result": "squish:wither_essence"
+    },
+    {
+      "type": "spotlight",
+      "title": "Wither Candy",
+      "item": "squish:wither_candy",
+      "text": "This treat can tame Baby Withers! Feed it to a Baby Wither to make it your loyal companion, or to heal one that got hurt. Eating it yourself gives you 8 extra hearts for 15 seconds, but you wither for the first 5!"
+    },
+    {
+      "type": "entity",
+      "title": "Baby Wither",
+      "entity": "squish:baby_wither",
+      "scale": 0.8,
+      "offset": 0.1,
+      "text": "Tame it with Wither Candy! Its little skulls hurt monsters but never break blocks."
+    }
+  ]
+}

@@ -17,10 +17,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"${group}.Squish"
+			"${group}.loader.fabric.SquishFabric"
 		],
 		"client": [
-			"${group}.SquishClient"
+			"${group}.loader.fabric.SquishFabricClient"
 		],
 		"fabric-datagen": [
 			"${group}.SquishDataGenerator"
@@ -34,10 +34,9 @@
 	],
 	"depends": {
 		"fabricloader": "*",
-		"minecraft": ">=${minecraftVersion}",
+		"minecraft": "${minecraftVersion}",
 		"java": ">=17",
 		"fabric-api": "*",
-        "patchouli": "*",
         "pehkui": "*"
     }
 }

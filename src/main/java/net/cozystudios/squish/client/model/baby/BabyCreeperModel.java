@@ -7,26 +7,14 @@ import net.minecraft.util.math.MathHelper;
 
 public class BabyCreeperModel extends SinglePartEntityModel<BabyCreeperEntity> {
 
+    private static final float DEGREES = MathHelper.RADIANS_PER_DEGREE;
+
     private final ModelPart root;
     private final ModelPart upper_legs;
     private final ModelPart hind_legs;
     private final ModelPart body;
     private final ModelPart head;
-
-    private static final float DEG_TO_RAD = ((float) Math.PI / 180F);
-
-    private static final float SIT_BODY_PITCH = 0.28F;
-    private static final float SIT_BODY_LIFT_Y = 1.6F;
-    private static final float SIT_BODY_SHIFT_Z = -0.5F;
-
-    private static final float SIT_HIND_LEGS_LIFT_Y = 1.6F;
-    private static final float SIT_UPPER_LEGS_LIFT_Y = 1F;
-    private static final float SIT_UPPER_LEGS_PITCH = -1.15F;
-    private static final float SIT_HIND_LEGS_PITCH  = 1.35F;
-
-    private static final float SIT_HEAD_LIFT_Y = 1.6F;
-    private static final float SIT_HEAD_PULLBACK_Z = -0.5F;
-    private static final float SIT_HEAD_EXTRA_PITCH = 0.10F;
+    private float tickDelta;
 
     public BabyCreeperModel(ModelPart root) {
         this.root = root;
@@ -69,44 +57,42 @@ public class BabyCreeperModel extends SinglePartEntityModel<BabyCreeperEntity> {
     }
 
     @Override
-    public void setAngles(BabyCreeperEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        BabyAnimUtil.reset(this.root);
-
-        this.root.yaw = (float) Math.PI;
-
-        this.head.yaw = (float) Math.PI + (netHeadYaw * DEG_TO_RAD);
-        this.head.pitch = headPitch * DEG_TO_RAD;
-
-        if (entity.isInSittingPose()) {
-            applySittingPose();
-            return;
-        }
-
-        float speed = 0.6662F;
-        float amp = 1.1F * limbSwingAmount;
-
-        this.upper_legs.pitch = MathHelper.cos(limbSwing * speed) * amp;
-        this.hind_legs.pitch  = MathHelper.cos(limbSwing * speed + (float) Math.PI) * amp;
+    public void animateModel(BabyCreeperEntity entity, float limbSwing, float limbSwingAmount, float tickDelta) {
+        this.tickDelta = tickDelta;
     }
 
-    private void applySittingPose() {
-        this.body.pivotY += SIT_BODY_LIFT_Y;
-        this.body.pivotZ += SIT_BODY_SHIFT_Z;
-        this.body.pitch = SIT_BODY_PITCH;
+    @Override
+    public void setAngles(BabyCreeperEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float sit = BabyAnimUtil.smooth(entity.getSitProgress(this.tickDelta));
+        this.pose(ageInTicks, 1.0F, limbSwing * BabyAnimUtil.WALK_CYCLE, BabyAnimUtil.walkWeight(limbSwingAmount, sit), sit);
+        BabyAnimUtil.applyHeadRotation(this.head, netHeadYaw, headPitch);
+    }
 
-        this.upper_legs.pivotY += SIT_UPPER_LEGS_LIFT_Y;
-        this.hind_legs.pivotY  += SIT_HIND_LEGS_LIFT_Y;
+    private void pose(float age, float idle, float swing, float walk, float sit) {
+        BabyAnimUtil.reset(this.root);
 
-        this.upper_legs.pitch = SIT_UPPER_LEGS_PITCH;
-        this.hind_legs.pitch  = SIT_HIND_LEGS_PITCH;
+        float beat = age * 0.05F * MathHelper.PI;
+        float sin = MathHelper.sin(swing);
+        float cos = MathHelper.cos(swing);
+        float sinDouble = MathHelper.sin(swing * 2.0F);
+        float cosDouble = MathHelper.cos(swing * 2.0F);
+        float step = 38.0F * cos * walk * DEGREES;
+        float fall = BabyAnimUtil.strideDrop(1.075F, 86.0F * sit * DEGREES);
+        float drop = BabyAnimUtil.strideDrop(2.0F, step);
 
-        this.head.pivotY += SIT_HEAD_LIFT_Y;
-        this.head.pivotZ += SIT_HEAD_PULLBACK_Z;
-        this.head.pitch += SIT_HEAD_EXTRA_PITCH;
+        this.body.pivotY += (0.2F - 0.2F * MathHelper.cos(beat)) * idle + drop + 1.7F * fall;
+        this.body.pitch -= 6.0F * sit * DEGREES;
+        this.body.roll += (1.5F * MathHelper.cos(beat) * idle + 5.0F * sin * walk) * DEGREES;
+        this.body.yScale += 0.05F * cosDouble * walk;
+        BabyAnimUtil.pivotAt(this.body, 22.0F);
+        BabyAnimUtil.carry(this.body, this.head);
 
-        this.upper_legs.yaw = 0.0F;
-        this.hind_legs.yaw  = 0.0F;
-        this.upper_legs.roll = 0.0F;
-        this.hind_legs.roll  = 0.0F;
+        this.head.pitch += (6.0F * sit - 4.0F * MathHelper.sin(beat) * idle - 5.0F * cosDouble * walk) * DEGREES;
+        this.head.roll += (3.0F * MathHelper.sin(beat * 0.5F) * idle + 2.0F * sinDouble * walk) * DEGREES - this.body.roll * 0.5F;
+
+        this.upper_legs.pivotY += drop - 0.5F * BabyAnimUtil.stepLift(swing) * walk + 1.8F * fall;
+        this.hind_legs.pivotY += drop - 0.5F * BabyAnimUtil.stepLift(swing + MathHelper.PI) * walk + 1.8F * fall;
+        this.upper_legs.pitch += step - 86.0F * sit * DEGREES;
+        this.hind_legs.pitch += 86.0F * sit * DEGREES - step;
     }
 }

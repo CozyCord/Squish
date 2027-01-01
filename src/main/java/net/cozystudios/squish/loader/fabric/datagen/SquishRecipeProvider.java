@@ -1,7 +1,8 @@
 //? if fabric {
 package net.cozystudios.squish.loader.fabric.datagen;
 
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
+import net.cozystudios.squish.registry.block.SquishBlocks;
+import net.cozystudios.squish.registry.item.SquishItems;
 import net.cozystudios.squish.util.SquishId;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
@@ -40,58 +41,76 @@ public class SquishRecipeProvider extends FabricRecipeProvider {
     @Override
     public void generate(RecipeExporter exporter) {
     *///?}
-        CookingRecipeJsonBuilder.createCampfireCooking(Ingredient.ofItems(Items.SUGAR), RecipeCategory.MISC, RegistryHelper.MELTED_SUGAR_BLOCK, 0.1f, 600)
+        CookingRecipeJsonBuilder.createCampfireCooking(Ingredient.ofItems(Items.SUGAR), RecipeCategory.MISC, SquishBlocks.MELTED_SUGAR_BLOCK, 0.1f, 600)
                 .criterion(hasItem(Items.SUGAR), conditionsFromItem(Items.SUGAR))
                 .offerTo(exporter, SquishId.of("squish", "campfire_melt_sugar"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.LOLLIPOP, 1)
-                .input(RegistryHelper.HARDENED_SUGAR_SHARD)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.LOLLIPOP, 1)
+                .input(SquishItems.HARDENED_SUGAR_SHARD)
                 .input(Items.STICK)
-                .criterion(hasItem(RegistryHelper.HARDENED_SUGAR_SHARD), conditionsFromItem(RegistryHelper.HARDENED_SUGAR_SHARD))
+                .criterion(hasItem(SquishItems.HARDENED_SUGAR_SHARD), conditionsFromItem(SquishItems.HARDENED_SUGAR_SHARD))
                 .offerTo(exporter, SquishId.of("squish", "blank_lollipop"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.HARDENED_SUGAR_SHARD, 4)
-                .input(RegistryHelper.HARDENED_SUGAR_BLOCK)
-                .criterion(hasItem(RegistryHelper.HARDENED_SUGAR_BLOCK), conditionsFromItem(RegistryHelper.HARDENED_SUGAR_BLOCK))
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.HARDENED_SUGAR_SHARD, 4)
+                .input(SquishBlocks.HARDENED_SUGAR_BLOCK)
+                .criterion(hasItem(SquishBlocks.HARDENED_SUGAR_BLOCK), conditionsFromItem(SquishBlocks.HARDENED_SUGAR_BLOCK))
                 .offerTo(exporter, SquishId.of("squish", "hardened_sugar_shard_from_block"));
 
-        CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(RegistryHelper.HARDENED_SUGAR_SHARD), RecipeCategory.MISC, RegistryHelper.BITTER_SUGAR_SHARD, 0.1f, 200)
-                .criterion(hasItem(RegistryHelper.HARDENED_SUGAR_SHARD), conditionsFromItem(RegistryHelper.HARDENED_SUGAR_SHARD))
+        CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(SquishItems.HARDENED_SUGAR_SHARD), RecipeCategory.MISC, SquishItems.BITTER_SUGAR_SHARD, 0.1f, 200)
+                .criterion(hasItem(SquishItems.HARDENED_SUGAR_SHARD), conditionsFromItem(SquishItems.HARDENED_SUGAR_SHARD))
                 .offerTo(exporter, SquishId.of("squish", "bitter_sugar_shard_from_smelting"));
 
-        CookingRecipeJsonBuilder.createSmoking(Ingredient.ofItems(RegistryHelper.HARDENED_SUGAR_SHARD), RecipeCategory.MISC, RegistryHelper.BITTER_SUGAR_SHARD, 0.1f, 100)
-                .criterion(hasItem(RegistryHelper.HARDENED_SUGAR_SHARD), conditionsFromItem(RegistryHelper.HARDENED_SUGAR_SHARD))
+        CookingRecipeJsonBuilder.createSmoking(Ingredient.ofItems(SquishItems.HARDENED_SUGAR_SHARD), RecipeCategory.MISC, SquishItems.BITTER_SUGAR_SHARD, 0.1f, 100)
+                .criterion(hasItem(SquishItems.HARDENED_SUGAR_SHARD), conditionsFromItem(SquishItems.HARDENED_SUGAR_SHARD))
                 .offerTo(exporter, SquishId.of("squish", "bitter_sugar_shard_from_smoking"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.BITTER_CANDY, 1)
-                .input(RegistryHelper.BITTER_SUGAR_SHARD)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.BITTER_CANDY, 1)
+                .input(SquishItems.BITTER_SUGAR_SHARD)
                 .input(Items.STICK)
-                .criterion(hasItem(RegistryHelper.BITTER_SUGAR_SHARD), conditionsFromItem(RegistryHelper.BITTER_SUGAR_SHARD))
+                .criterion(hasItem(SquishItems.BITTER_SUGAR_SHARD), conditionsFromItem(SquishItems.BITTER_SUGAR_SHARD))
                 .offerTo(exporter, SquishId.of("squish", "bitter_candy"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.EXPLOSIVE_ESSENCE, 1)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.EXPLOSIVE_ESSENCE, 1)
                 .input(Items.GUNPOWDER)
-                .input(RegistryHelper.SQUISH_ESSENCE)
-                .criterion(hasItem(RegistryHelper.SQUISH_ESSENCE), conditionsFromItem(RegistryHelper.SQUISH_ESSENCE))
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
                 .offerTo(exporter, SquishId.of("squish", "explosive_essence"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.POPPY_ESSENCE, 1)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.POPPY_ESSENCE, 1)
                 .input(Items.POPPY)
-                .input(RegistryHelper.SQUISH_ESSENCE)
-                .criterion(hasItem(RegistryHelper.SQUISH_ESSENCE), conditionsFromItem(RegistryHelper.SQUISH_ESSENCE))
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
                 .offerTo(exporter, SquishId.of("squish", "poppy_essence"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.ENDER_ESSENCE, 1)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.ENDER_ESSENCE, 1)
                 .input(Items.ENDER_PEARL)
-                .input(RegistryHelper.SQUISH_ESSENCE)
-                .criterion(hasItem(RegistryHelper.SQUISH_ESSENCE), conditionsFromItem(RegistryHelper.SQUISH_ESSENCE))
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
                 .offerTo(exporter, SquishId.of("squish", "ender_essence"));
 
-        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, RegistryHelper.SKELLY_ESSENCE, 1)
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.SKELLY_ESSENCE, 1)
                 .input(Items.BONE)
-                .input(RegistryHelper.SQUISH_ESSENCE)
-                .criterion(hasItem(RegistryHelper.SQUISH_ESSENCE), conditionsFromItem(RegistryHelper.SQUISH_ESSENCE))
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
                 .offerTo(exporter, SquishId.of("squish", "skelly_essence"));
+
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.SCULK_ESSENCE, 1)
+                .input(Items.ECHO_SHARD)
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
+                .offerTo(exporter, SquishId.of("squish", "sculk_essence"));
+
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.DRAGON_ESSENCE)
+                .input(Items.DRAGON_BREATH)
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
+                .offerTo(exporter, SquishId.of("squish", "dragon_essence"));
+
+        ShapelessRecipeJsonBuilder.create(RecipeCategory.MISC, SquishItems.WITHER_ESSENCE)
+                .input(Items.WITHER_ROSE)
+                .input(SquishItems.SQUISH_ESSENCE)
+                .criterion(hasItem(SquishItems.SQUISH_ESSENCE), conditionsFromItem(SquishItems.SQUISH_ESSENCE))
+                .offerTo(exporter, SquishId.of("squish", "wither_essence"));
     }
 }
 //? }

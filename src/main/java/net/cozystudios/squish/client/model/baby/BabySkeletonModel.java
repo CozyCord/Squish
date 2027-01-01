@@ -14,12 +14,17 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
 public class BabySkeletonModel extends EntityModel<BabySkeletonEntity> {
+
+    private static final float DEGREES = MathHelper.RADIANS_PER_DEGREE;
+
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
     private final ModelPart leftArm;
     private final ModelPart rightArm;
+    private final ModelPart[] parts;
+    private float tickDelta;
 
     public BabySkeletonModel(ModelPart root) {
         this.head = root.getChild("head");
@@ -28,6 +33,7 @@ public class BabySkeletonModel extends EntityModel<BabySkeletonEntity> {
         this.rightLeg = root.getChild("right_leg");
         this.leftArm = root.getChild("left_arm");
         this.rightArm = root.getChild("right_arm");
+        this.parts = new ModelPart[]{this.head, this.body, this.leftLeg, this.rightLeg, this.leftArm, this.rightArm};
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -57,37 +63,61 @@ public class BabySkeletonModel extends EntityModel<BabySkeletonEntity> {
     }
 
     @Override
+    public void animateModel(BabySkeletonEntity entity, float limbSwing, float limbSwingAmount, float tickDelta) {
+        this.tickDelta = tickDelta;
+    }
+
+    @Override
     public void setAngles(BabySkeletonEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.yaw = netHeadYaw * ((float) Math.PI / 180F);
-        this.head.pitch = headPitch * ((float) Math.PI / 180F);
+        float sit = BabyAnimUtil.smooth(entity.getSitProgress(this.tickDelta));
+        this.pose(ageInTicks, 1.0F, limbSwing * BabyAnimUtil.WALK_CYCLE, BabyAnimUtil.walkWeight(limbSwingAmount, sit), sit);
+        BabyAnimUtil.applyHeadRotation(this.head, netHeadYaw, headPitch);
+    }
 
-        if (entity.isInSittingPose()) {
-            this.head.pivotY = 18.0F;
-            this.body.pivotY = 23.0F;
-            this.leftArm.pivotY = 18.0F;
-            this.rightArm.pivotY = 18.0F;
+    private void pose(float age, float idle, float swing, float walk, float sit) {
+        for (ModelPart part : this.parts) part.resetTransform();
 
-            this.leftLeg.pivotY = 23.0F;
-            this.rightLeg.pivotY = 23.0F;
-            this.leftLeg.pitch = -1.5707963F;
-            this.rightLeg.pitch = -1.5707963F;
+        float beat = age * 0.05F * MathHelper.PI;
+        float sin = MathHelper.sin(swing);
+        float cos = MathHelper.cos(swing);
+        float sinDouble = MathHelper.sin(swing * 2.0F);
+        float cosDouble = MathHelper.cos(swing * 2.0F);
+        float step = 38.0F * cos * walk * DEGREES;
+        float fall = BabyAnimUtil.strideDrop(1.075F, 86.0F * sit * DEGREES);
+        float drop = BabyAnimUtil.strideDrop(6.0F, step);
 
-            this.leftArm.pitch = -0.5F;
-            this.rightArm.pitch = -0.5F;
-        } else {
-            this.head.pivotY = 12.0F;
-            this.body.pivotY = 17.0F;
-            this.leftArm.pivotY = 12.0F;
-            this.rightArm.pivotY = 12.0F;
-            this.leftLeg.pivotY = 18.0F;
-            this.rightLeg.pivotY = 18.0F;
+        this.body.pivotY += (0.2F - 0.2F * MathHelper.cos(beat)) * idle + drop + 5.9F * fall;
+        this.body.pitch += 3.0F * walk * DEGREES;
+        this.body.yaw += 6.0F * cos * walk * DEGREES;
+        this.body.roll += (2.0F * MathHelper.cos(beat) * idle + 4.0F * sin * walk) * DEGREES;
+        BabyAnimUtil.pivotAt(this.body, 18.0F);
+        BabyAnimUtil.carry(this.body, this.head, this.leftArm, this.rightArm);
 
-            this.rightLeg.pitch = MathHelper.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-            this.leftLeg.pitch = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
+        this.head.pitch -= (5.0F * MathHelper.sin(beat) * idle + 5.0F * cosDouble * walk + 3.0F * walk) * DEGREES;
+        this.head.yaw -= this.body.yaw;
+        this.head.roll += (2.0F * MathHelper.sin(beat * 0.5F) * idle + 2.0F * sinDouble * walk) * DEGREES - this.body.roll * 0.5F;
 
-            this.rightArm.pitch = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.8F * limbSwingAmount;
-            this.leftArm.pitch = MathHelper.cos(limbSwing * 0.6662F) * 0.8F * limbSwingAmount;
-        }
+        float spread = ((5.0F + 5.0F * MathHelper.sin(beat - 0.3F)) * idle + 6.0F * sit) * DEGREES;
+        float reach = 36.0F * MathHelper.cos(swing - 0.2F) * walk * DEGREES;
+        this.leftArm.roll += spread;
+        this.rightArm.roll -= spread;
+        this.leftArm.pitch += (3.0F * MathHelper.sin(beat * 0.5F) * idle - 36.0F * sit) * DEGREES - reach;
+        this.rightArm.pitch += reach - (3.0F * MathHelper.sin(beat * 0.5F) * idle + 36.0F * sit) * DEGREES;
+
+        this.leftLeg.pivotY += drop - 0.9F * BabyAnimUtil.stepLift(swing) * walk + 4.8F * fall;
+        this.rightLeg.pivotY += drop - 0.9F * BabyAnimUtil.stepLift(swing + MathHelper.PI) * walk + 4.8F * fall;
+        this.leftLeg.pivotZ -= 1.0F * sit;
+        this.rightLeg.pivotZ -= 1.0F * sit;
+        this.leftLeg.pitch += step - 86.0F * sit * DEGREES;
+        this.rightLeg.pitch -= step + 86.0F * sit * DEGREES;
+        this.leftLeg.yaw += 16.0F * sit * DEGREES;
+        this.rightLeg.yaw -= 16.0F * sit * DEGREES;
+
+        float burst = Math.max(0.0F, MathHelper.sin(age * MathHelper.TAU / 80.0F) - 0.9F) * 10.0F * idle;
+        float rattle = MathHelper.sin(age * MathHelper.TAU * 0.25F) * 5.0F * burst * DEGREES;
+        this.head.roll += rattle;
+        this.leftArm.roll += rattle;
+        this.rightArm.roll += rattle;
     }
 
     //? if >1.20.4 {

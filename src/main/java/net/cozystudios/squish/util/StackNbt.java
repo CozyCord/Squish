@@ -59,6 +59,21 @@ public final class StackNbt {
         //?}
     }
 
+    public static void remove(ItemStack stack, String key) {
+        if (!hasKey(stack, key)) return;
+        //? if >1.20.4 {
+        /*NbtCompound nbt = getOrCreate(stack);
+        nbt.remove(key);
+        if (nbt.isEmpty()) {
+            stack.remove(DataComponentTypes.CUSTOM_DATA);
+        } else {
+            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+        }
+        *///?} else {
+        stack.removeSubNbt(key);
+        //?}
+    }
+
     public static int getInt(ItemStack stack, String key) {
         NbtCompound nbt = get(stack);
         return nbt != null ? nbt.getInt(key) : 0;

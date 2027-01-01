@@ -10,7 +10,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.cozystudios.squish.Squish;
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
+import net.cozystudios.squish.registry.item.SquishItems;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -32,7 +32,7 @@ public class EssenceInfusionCategory implements IRecipeCategory<EssenceInfusionR
 
     public EssenceInfusionCategory(IGuiHelper helper) {
         this.background = helper.createBlankDrawable(WIDTH, HEIGHT);
-        this.icon = helper.createDrawableItemStack(new ItemStack(RegistryHelper.SQUISH_ESSENCE));
+        this.icon = helper.createDrawableItemStack(new ItemStack(SquishItems.SQUISH_ESSENCE));
     }
 
     @Override

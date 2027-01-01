@@ -1,28 +1,27 @@
 modLoader = "javafml"
 loaderVersion = "*"
-issueTrackerURL = "https://github.com/Cozycord/Squish/issues"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/CozyCord/Squish/issues"
 
 [[mods]]
 modId = "${id}"
 version = "${version}"
 displayName = "${name}"
-authors = "CozyStudios"
-description = '''
-${description}
-'''
+displayURL = "https://discord.gg/qHB5D9uzHe"
 logoFile = "assets/${id}/icon.png"
-logoBlur = false
+authors = "Tokimi, CozyStudios"
+description = "${description}"
 
 [[dependencies.${id}]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[${minecraftVersion},)"
+versionRange = "[${minecraftVersion}]"
 ordering = "NONE"
-side = "CLIENT"
+side = "BOTH"
 
 [[dependencies.${id}]]
-modId = "forge"
+modId = "pehkui"
 mandatory = true
-versionRange = "*"
-ordering = "NONE"
-side = "CLIENT"
+versionRange = "[3.8,)"
+ordering = "AFTER"
+side = "BOTH"

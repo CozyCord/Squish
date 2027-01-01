@@ -1,44 +1,21 @@
 package net.cozystudios.squish.event;
 
-//? if fabric {
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-//?}
-//? if forge {
-/*import net.cozystudios.squish.loader.forge.RegistryHelper;
-*///?}
+import net.cozystudios.squish.registry.item.SquishItems;
+import net.cozystudios.squish.save.SquishFirstJoinBookState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-//? if fabric {
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-//? }
+public final class PlayerJoinHandler {
 
-//? if forge {
-/*import net.minecraftforge.event.entity.player.PlayerEvent;
-*///? }
+    private PlayerJoinHandler() {}
 
-public class PlayerJoinHandler {
-    //? if fabric {
-    public static void handleJoin(ServerPlayNetworkHandler handler, PacketSender sender, MinecraftServer server) {
-        giveGuideBook(handler.getPlayer(), server);
-    }
-    //? }
-
-    //? if forge {
-    /*public static void handleJoin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayerEntity serverPlayer) {
-            giveGuideBook(serverPlayer, serverPlayer.getServer());
-        }
-    }
-    *///? }
-
-    private static void giveGuideBook(ServerPlayerEntity player, MinecraftServer server) {
-        var state = net.cozystudios.squish.save.SquishFirstJoinBookState.get(server);
+    public static void handleJoin(ServerPlayerEntity player, MinecraftServer server) {
+        HeadDragonHandler.send(player, player);
+        var state = SquishFirstJoinBookState.get(server);
 
         if (state.markIfNew(player.getUuid())) {
-            ItemStack book = new ItemStack(RegistryHelper.SQUISH_GUIDEBOOK);
+            ItemStack book = new ItemStack(SquishItems.SQUISH_GUIDEBOOK);
 
             if (!player.getInventory().insertStack(book)) {
                 player.dropItem(book, false);

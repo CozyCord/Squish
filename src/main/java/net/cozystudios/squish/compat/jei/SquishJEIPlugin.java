@@ -11,11 +11,15 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.cozystudios.squish.Squish;
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
+import net.cozystudios.squish.registry.block.SquishBlocks;
+import net.cozystudios.squish.registry.item.SquishItems;
+import net.cozystudios.squish.util.WardenHeart;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtil;
 import net.minecraft.potion.Potions;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.Identifier;
 
 import java.util.List;
@@ -33,7 +37,10 @@ public class SquishJEIPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(
-                new EssenceInfusionCategory(registration.getJeiHelpers().getGuiHelper())
+                new EssenceInfusionCategory(registration.getJeiHelpers().getGuiHelper()),
+                new WardenRevivalCategory(registration.getJeiHelpers().getGuiHelper()),
+                new DragonHatchingCategory(registration.getJeiHelpers().getGuiHelper()),
+                new WitherAwakeningCategory(registration.getJeiHelpers().getGuiHelper())
         );
     }
 
@@ -43,8 +50,8 @@ public class SquishJEIPlugin implements IModPlugin {
 
         IVanillaRecipeFactory factory = helpers.getVanillaRecipeFactory();
         ItemStack water = PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-        ItemStack shard = new ItemStack(RegistryHelper.HARDENED_SUGAR_SHARD);
-        ItemStack essence = new ItemStack(RegistryHelper.SQUISH_ESSENCE);
+        ItemStack shard = new ItemStack(SquishItems.HARDENED_SUGAR_SHARD);
+        ItemStack essence = new ItemStack(SquishItems.SQUISH_ESSENCE);
         IJeiBrewingRecipe brew = factory.createBrewingRecipe(
                 List.of(shard),
                 List.of(water),
@@ -52,35 +59,72 @@ public class SquishJEIPlugin implements IModPlugin {
         );
         registration.addRecipes(RecipeTypes.BREWING, List.of(brew));
 
-        ItemStack lollipop = new ItemStack(RegistryHelper.LOLLIPOP);
+        ItemStack lollipop = new ItemStack(SquishItems.LOLLIPOP);
         List<EssenceInfusionRecipe> infusions = List.of(
                 new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.SQUISH_ESSENCE),
+                        new ItemStack(SquishItems.SQUISH_ESSENCE),
                         lollipop,
-                        new ItemStack(RegistryHelper.SQUISH_CANDY)),
+                        new ItemStack(SquishItems.SQUISH_CANDY)),
                 new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.EXPLOSIVE_ESSENCE),
+                        new ItemStack(SquishItems.EXPLOSIVE_ESSENCE),
                         lollipop,
-                        new ItemStack(RegistryHelper.EXPLOSIVE_CANDY)),
+                        new ItemStack(SquishItems.EXPLOSIVE_CANDY)),
                 new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.POPPY_ESSENCE),
+                        new ItemStack(SquishItems.POPPY_ESSENCE),
                         lollipop,
-                        new ItemStack(RegistryHelper.POPPY_CANDY)),
+                        new ItemStack(SquishItems.POPPY_CANDY)),
                 new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.ENDER_ESSENCE),
+                        new ItemStack(SquishItems.ENDER_ESSENCE),
                         lollipop,
-                        new ItemStack(RegistryHelper.ENDER_CANDY)),
+                        new ItemStack(SquishItems.ENDER_CANDY)),
                 new EssenceInfusionRecipe(
-                        new ItemStack(RegistryHelper.SKELLY_ESSENCE),
+                        new ItemStack(SquishItems.SKELLY_ESSENCE),
                         lollipop,
-                        new ItemStack(RegistryHelper.SKELLY_CANDY))
+                        new ItemStack(SquishItems.SKELLY_CANDY)),
+                new EssenceInfusionRecipe(
+                        new ItemStack(SquishItems.SCULK_ESSENCE),
+                        lollipop,
+                        new ItemStack(SquishItems.SCULK_CANDY)),
+                new EssenceInfusionRecipe(
+                        new ItemStack(SquishItems.DRAGON_ESSENCE),
+                        lollipop,
+                        new ItemStack(SquishItems.DRAGON_CANDY)),
+                new EssenceInfusionRecipe(
+                        new ItemStack(SquishItems.WITHER_ESSENCE),
+                        lollipop,
+                        new ItemStack(SquishItems.WITHER_CANDY))
         );
         registration.addRecipes(EssenceInfusionCategory.TYPE, infusions);
+
+        registration.addRecipes(WardenRevivalCategory.TYPE, List.of(
+                new WardenRevivalRecipe(
+                        new ItemStack(WardenHeart.get()),
+                        new ItemStack(SquishItems.SQUISH_ESSENCE))
+        ));
+
+        registration.addRecipes(DragonHatchingCategory.TYPE, List.of(
+                new DragonHatchingRecipe(
+                        new ItemStack(SquishBlocks.BABY_DRAGON_EGG),
+                        new ItemStack(SquishItems.SQUISH_ESSENCE))
+        ));
+
+        registration.addRecipes(WitherAwakeningCategory.TYPE, List.of(
+                new WitherAwakeningRecipe(
+                        new ItemStack(SquishBlocks.BABY_WITHER_SKULL),
+                        getSummonBases(),
+                        new ItemStack(SquishItems.SQUISH_ESSENCE))
+        ));
+    }
+
+    private static List<ItemStack> getSummonBases() {
+        return Registries.BLOCK.getEntryList(BlockTags.WITHER_SUMMON_BASE_BLOCKS)
+                .map(blocks -> blocks.stream().map(block -> new ItemStack(block.value())).filter(stack -> !stack.isEmpty()).toList())
+                .orElse(List.of());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(RegistryHelper.LOLLIPOP), EssenceInfusionCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(SquishItems.LOLLIPOP), EssenceInfusionCategory.TYPE);
     }
 }
 //?} else {

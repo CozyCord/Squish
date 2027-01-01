@@ -1,7 +1,8 @@
 //? if fabric {
 package net.cozystudios.squish.loader.fabric.datagen;
 
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
+import net.cozystudios.squish.registry.block.SquishBlocks;
+import net.cozystudios.squish.registry.item.SquishItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 //? if <=1.20.4 {
@@ -43,41 +44,43 @@ public class SquishLootTableProvider extends FabricBlockLootTableProvider {
 
     @Override
     public void generate() {
-        addDrop(RegistryHelper.MELTED_SUGAR_BLOCK);
+        addDrop(SquishBlocks.MELTED_SUGAR_BLOCK);
+        addDrop(SquishBlocks.BABY_DRAGON_EGG);
+        addDrop(SquishBlocks.BABY_WITHER_SKULL);
 
         //? if <=1.20.4 {
-        addDrop(RegistryHelper.HARDENED_SUGAR_BLOCK,
-                dropsWithSilkTouch(RegistryHelper.HARDENED_SUGAR_BLOCK,
+        addDrop(SquishBlocks.HARDENED_SUGAR_BLOCK,
+                dropsWithSilkTouch(SquishBlocks.HARDENED_SUGAR_BLOCK,
                         AlternativeEntry.builder(
-                                ItemEntry.builder(RegistryHelper.HARDENED_SUGAR_SHARD)
+                                ItemEntry.builder(SquishItems.HARDENED_SUGAR_SHARD)
                                         .conditionally(MatchToolLootCondition.builder(
                                                 ItemPredicate.Builder.create().enchantment(
                                                         new EnchantmentPredicate(Enchantments.FORTUNE, NumberRange.IntRange.atLeast(3)))))
                                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(11.0f, 12.0f)))
                                         .apply(ExplosionDecayLootFunction.builder()),
-                                ItemEntry.builder(RegistryHelper.HARDENED_SUGAR_SHARD)
+                                ItemEntry.builder(SquishItems.HARDENED_SUGAR_SHARD)
                                         .conditionally(MatchToolLootCondition.builder(
                                                 ItemPredicate.Builder.create().enchantment(
                                                         new EnchantmentPredicate(Enchantments.FORTUNE, NumberRange.IntRange.atLeast(2)))))
                                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(8.0f, 10.0f)))
                                         .apply(ExplosionDecayLootFunction.builder()),
-                                ItemEntry.builder(RegistryHelper.HARDENED_SUGAR_SHARD)
+                                ItemEntry.builder(SquishItems.HARDENED_SUGAR_SHARD)
                                         .conditionally(MatchToolLootCondition.builder(
                                                 ItemPredicate.Builder.create().enchantment(
                                                         new EnchantmentPredicate(Enchantments.FORTUNE, NumberRange.IntRange.atLeast(1)))))
                                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5.0f, 7.0f)))
                                         .apply(ExplosionDecayLootFunction.builder()),
-                                ItemEntry.builder(RegistryHelper.HARDENED_SUGAR_SHARD)
+                                ItemEntry.builder(SquishItems.HARDENED_SUGAR_SHARD)
                                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0f, 4.0f)))
                                         .apply(ExplosionDecayLootFunction.builder())
                         )));
         //?} else {
         /*RegistryEntry<Enchantment> fortune = registries.getWrapperOrThrow(RegistryKeys.ENCHANTMENT)
                 .getOrThrow(net.minecraft.enchantment.Enchantments.FORTUNE);
-        addDrop(RegistryHelper.HARDENED_SUGAR_BLOCK,
-                dropsWithSilkTouch(RegistryHelper.HARDENED_SUGAR_BLOCK,
-                        applyExplosionDecay(RegistryHelper.HARDENED_SUGAR_BLOCK,
-                                ItemEntry.builder(RegistryHelper.HARDENED_SUGAR_SHARD)
+        addDrop(SquishBlocks.HARDENED_SUGAR_BLOCK,
+                dropsWithSilkTouch(SquishBlocks.HARDENED_SUGAR_BLOCK,
+                        applyExplosionDecay(SquishBlocks.HARDENED_SUGAR_BLOCK,
+                                ItemEntry.builder(SquishItems.HARDENED_SUGAR_SHARD)
                                         .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0f, 4.0f)))
                                         .apply(ApplyBonusLootFunction.uniformBonusCount(fortune, 3)))));
         *///?}

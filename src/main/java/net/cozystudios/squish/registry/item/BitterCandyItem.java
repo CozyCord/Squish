@@ -1,21 +1,30 @@
 package net.cozystudios.squish.registry.item;
 
 import net.cozystudios.squish.registry.entity.BabyCreeperEntity;
+import net.cozystudios.squish.registry.entity.BabyWitherEntity;
+import net.cozystudios.squish.registry.entity.companion.FlyingCompanionEntity;
 import net.cozystudios.squish.registry.entity.BabyEndermanEntity;
 import net.cozystudios.squish.registry.entity.BabyIronGolemEntity;
 import net.cozystudios.squish.registry.entity.BabySkeletonEntity;
+import net.cozystudios.squish.registry.entity.BabyWardenEntity;
+import net.cozystudios.squish.util.CandyTargeting;
+import net.cozystudios.squish.util.MobSwap;
+import net.cozystudios.squish.util.SquishBabies;
 import net.cozystudios.squish.util.Squishable;
+import net.cozystudios.squish.util.WardenHeart;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -23,11 +32,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public class BitterCandyItem extends SquishBaseItem {
     public BitterCandyItem(Settings settings) {
@@ -56,32 +62,7 @@ public class BitterCandyItem extends SquishBaseItem {
             return TypedActionResult.pass(stack);
         }
 
-        Vec3d lookVec = user.getRotationVec(1.0F);
-        Box searchBox = user.getBoundingBox().stretch(lookVec.multiply(3.5D)).expand(1.0D);
-
-        List<LivingEntity> entities = world.getEntitiesByClass(
-                LivingEntity.class,
-                searchBox,
-                e -> e.isAlive() && (
-                        (e instanceof Squishable s && s.squish$isSquished()) ||
-                        e instanceof BabyCreeperEntity ||
-                        e instanceof BabyIronGolemEntity ||
-                        e instanceof BabyEndermanEntity ||
-                        e instanceof BabySkeletonEntity
-                )
-        );
-
-        LivingEntity closest = null;
-        double closestDistSq = 3.5D * 3.5D;
-
-        for (LivingEntity e : entities) {
-            double distSq = e.squaredDistanceTo(user);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closest = e;
-            }
-        }
-
+        LivingEntity closest = CandyTargeting.find(user, e -> e instanceof Squishable s && s.squish$isSquished() || SquishBabies.isBaby(e));
         if (closest != null) {
             ActionResult result = applyUnsquish(user, closest, stack);
             if (result.isAccepted()) {
@@ -103,27 +84,25 @@ public class BitterCandyItem extends SquishBaseItem {
     }
 
     private ActionResult applyUnsquish(PlayerEntity user, LivingEntity entity, ItemStack stack) {
+        if (user.isSpectator() || !entity.isAlive()) return ActionResult.PASS;
+
         World world = user.getWorld();
 
-        if (entity instanceof BabyCreeperEntity babyCreeper) {
+        if (entity instanceof BabyWardenEntity babyWarden) {
+            if (babyWarden.isEmerging() || babyWarden.isTamed() && !babyWarden.isOwner(user)) return ActionResult.PASS;
+
             if (!world.isClient) {
-                CreeperEntity creeper = EntityType.CREEPER.create(world);
-                if (creeper == null) return ActionResult.FAIL;
+                WardenHeart.drop(babyWarden);
+                babyWarden.discard();
 
-                creeper.refreshPositionAndAngles(babyCreeper.getX(), babyCreeper.getY(), babyCreeper.getZ(),
-                        babyCreeper.getYaw(), babyCreeper.getPitch());
-                creeper.setBodyYaw(babyCreeper.getBodyYaw());
-                creeper.setHeadYaw(babyCreeper.getHeadYaw());
-
-                if (babyCreeper.hasCustomName()) {
-                    creeper.setCustomName(babyCreeper.getCustomName());
-                    creeper.setCustomNameVisible(babyCreeper.isCustomNameVisible());
+                playUnsquishEffects(world, babyWarden.getX(), babyWarden.getY(), babyWarden.getZ());
+                world.playSound(null, babyWarden.getX(), babyWarden.getY(), babyWarden.getZ(),
+                        SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.NEUTRAL, 1.0F, 1.5F);
+                if (world instanceof ServerWorld serverWorld) {
+                    serverWorld.spawnParticles(ParticleTypes.SCULK_SOUL,
+                            babyWarden.getX(), babyWarden.getBodyY(0.5), babyWarden.getZ(),
+                            8, 0.3, 0.3, 0.3, 0.03);
                 }
-
-                world.spawnEntity(creeper);
-                babyCreeper.discard();
-
-                playUnsquishEffects(world, creeper.getX(), creeper.getY(), creeper.getZ());
 
                 if (!user.getAbilities().creativeMode) {
                     stack.decrement(1);
@@ -132,25 +111,19 @@ public class BitterCandyItem extends SquishBaseItem {
             return ActionResult.success(world.isClient);
         }
 
-        if (entity instanceof BabyIronGolemEntity babyGolem) {
+        if (entity instanceof FlyingCompanionEntity companion) {
+            if (companion.isHatching() || companion.isTamed() && !companion.isOwner(user)) return ActionResult.PASS;
+
             if (!world.isClient) {
-                IronGolemEntity golem = EntityType.IRON_GOLEM.create(world);
-                if (golem == null) return ActionResult.FAIL;
+                companion.dropKeepsake();
+                companion.discard();
 
-                golem.refreshPositionAndAngles(babyGolem.getX(), babyGolem.getY(), babyGolem.getZ(),
-                        babyGolem.getYaw(), babyGolem.getPitch());
-                golem.setBodyYaw(babyGolem.getBodyYaw());
-                golem.setHeadYaw(babyGolem.getHeadYaw());
-
-                if (babyGolem.hasCustomName()) {
-                    golem.setCustomName(babyGolem.getCustomName());
-                    golem.setCustomNameVisible(babyGolem.isCustomNameVisible());
+                playUnsquishEffects(world, companion.getX(), companion.getY(), companion.getZ());
+                if (world instanceof ServerWorld serverWorld) {
+                    serverWorld.spawnParticles(companion instanceof BabyWitherEntity ? ParticleTypes.SOUL : ParticleTypes.DRAGON_BREATH,
+                            companion.getX(), companion.getBodyY(0.5), companion.getZ(),
+                            20, 0.3, 0.3, 0.3, 0.03);
                 }
-
-                world.spawnEntity(golem);
-                babyGolem.discard();
-
-                playUnsquishEffects(world, golem.getX(), golem.getY(), golem.getZ());
 
                 if (!user.getAbilities().creativeMode) {
                     stack.decrement(1);
@@ -159,52 +132,24 @@ public class BitterCandyItem extends SquishBaseItem {
             return ActionResult.success(world.isClient);
         }
 
-        if (entity instanceof BabyEndermanEntity babyEnderman) {
-            if (!world.isClient) {
-                EndermanEntity enderman = EntityType.ENDERMAN.create(world);
-                if (enderman == null) return ActionResult.FAIL;
-
-                enderman.refreshPositionAndAngles(babyEnderman.getX(), babyEnderman.getY(), babyEnderman.getZ(),
-                        babyEnderman.getYaw(), babyEnderman.getPitch());
-                enderman.setBodyYaw(babyEnderman.getBodyYaw());
-                enderman.setHeadYaw(babyEnderman.getHeadYaw());
-
-                if (babyEnderman.hasCustomName()) {
-                    enderman.setCustomName(babyEnderman.getCustomName());
-                    enderman.setCustomNameVisible(babyEnderman.isCustomNameVisible());
-                }
-
-                world.spawnEntity(enderman);
-                babyEnderman.discard();
-
-                playUnsquishEffects(world, enderman.getX(), enderman.getY(), enderman.getZ());
-
-                if (!user.getAbilities().creativeMode) {
-                    stack.decrement(1);
-                }
-            }
-            return ActionResult.success(world.isClient);
+        if (entity instanceof TameableEntity pet && pet.isTamed() && !pet.isOwner(user) && grownType(pet) != null) {
+            return ActionResult.PASS;
         }
 
-        if (entity instanceof BabySkeletonEntity babySkeleton) {
+        EntityType<? extends MobEntity> grownType = grownType(entity);
+        if (grownType != null) {
             if (!world.isClient) {
-                SkeletonEntity skeleton = EntityType.SKELETON.create(world);
-                if (skeleton == null) return ActionResult.FAIL;
+                MobEntity grown = grownType.create(world);
+                if (grown == null) return ActionResult.FAIL;
 
-                skeleton.refreshPositionAndAngles(babySkeleton.getX(), babySkeleton.getY(), babySkeleton.getZ(),
-                        babySkeleton.getYaw(), babySkeleton.getPitch());
-                skeleton.setBodyYaw(babySkeleton.getBodyYaw());
-                skeleton.setHeadYaw(babySkeleton.getHeadYaw());
-
-                if (babySkeleton.hasCustomName()) {
-                    skeleton.setCustomName(babySkeleton.getCustomName());
-                    skeleton.setCustomNameVisible(babySkeleton.isCustomNameVisible());
+                if (grown instanceof IronGolemEntity golem && entity instanceof BabyIronGolemEntity babyGolem) {
+                    golem.setPlayerCreated(babyGolem.isPlayerCreated() || babyGolem.isTamed());
                 }
 
-                world.spawnEntity(skeleton);
-                babySkeleton.discard();
+                if (grown instanceof SkeletonEntity) grown.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 
-                playUnsquishEffects(world, skeleton.getX(), skeleton.getY(), skeleton.getZ());
+                MobSwap.replace((MobEntity) entity, grown);
+                playUnsquishEffects(world, grown.getX(), grown.getY(), grown.getZ());
 
                 if (!user.getAbilities().creativeMode) {
                     stack.decrement(1);
@@ -217,7 +162,9 @@ public class BitterCandyItem extends SquishBaseItem {
             if (squishable.squish$isSquished()) {
                 if (!world.isClient) {
                     squishable.squish$setSquished(false);
+                    squishable.squish$setUnsquishing(true);
                     animal.setBreedingAge(0);
+                    squishable.squish$setUnsquishing(false);
 
                     playUnsquishEffects(world, animal.getX(), animal.getY(), animal.getZ());
 
@@ -243,6 +190,15 @@ public class BitterCandyItem extends SquishBaseItem {
         }
 
         return ActionResult.PASS;
+    }
+
+    @Nullable
+    private static EntityType<? extends MobEntity> grownType(LivingEntity entity) {
+        if (entity instanceof BabyCreeperEntity) return EntityType.CREEPER;
+        if (entity instanceof BabyIronGolemEntity) return EntityType.IRON_GOLEM;
+        if (entity instanceof BabyEndermanEntity) return EntityType.ENDERMAN;
+        if (entity instanceof BabySkeletonEntity) return EntityType.SKELETON;
+        return null;
     }
 
     private void playUnsquishEffects(World world, double x, double y, double z) {

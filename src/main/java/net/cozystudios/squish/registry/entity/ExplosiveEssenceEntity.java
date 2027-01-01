@@ -1,12 +1,7 @@
 package net.cozystudios.squish.registry.entity;
 
-//? if fabric {
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-//? }
+import net.cozystudios.squish.registry.item.SquishItems;
 
-//? if forge {
-/*import net.cozystudios.squish.loader.forge.RegistryHelper;
-*///? }
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -33,16 +28,16 @@ public class ExplosiveEssenceEntity extends ThrownItemEntity {
     }
 
     public ExplosiveEssenceEntity(World world, LivingEntity owner) {
-        super(RegistryHelper.EXPLOSIVE_ESSENCE_ENTITY, owner, world);
+        super(SquishEntities.EXPLOSIVE_ESSENCE, owner, world);
     }
 
     public ExplosiveEssenceEntity(World world, double x, double y, double z) {
-        super(RegistryHelper.EXPLOSIVE_ESSENCE_ENTITY, x, y, z, world);
+        super(SquishEntities.EXPLOSIVE_ESSENCE, x, y, z, world);
     }
 
     @Override
     protected Item getDefaultItem() {
-        return RegistryHelper.EXPLOSIVE_ESSENCE;
+        return SquishItems.EXPLOSIVE_ESSENCE;
     }
 
     //? if <=1.20.4 {
@@ -75,13 +70,13 @@ public class ExplosiveEssenceEntity extends ThrownItemEntity {
         Box box = new Box(pos.add(-1.5, -1.5, -1.5), pos.add(1.5, 1.5, 1.5));
         List<ItemEntity> items = world.getEntitiesByClass(ItemEntity.class, box, e -> {
             ItemStack st = e.getStack();
-            return st.isOf(RegistryHelper.LOLLIPOP);
+            return st.isOf(SquishItems.LOLLIPOP);
         });
 
         for (ItemEntity it : items) {
             ItemStack s = it.getStack();
             int count = s.getCount();
-            ItemStack converted = new ItemStack(RegistryHelper.EXPLOSIVE_CANDY, count);
+            ItemStack converted = new ItemStack(SquishItems.EXPLOSIVE_CANDY, count);
             it.setStack(converted);
         }
 

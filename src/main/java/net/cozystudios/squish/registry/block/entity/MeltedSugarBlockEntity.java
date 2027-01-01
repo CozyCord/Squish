@@ -9,9 +9,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-//? if fabric {
-import net.cozystudios.squish.loader.fabric.RegistryHelper;
-//? }
+import net.cozystudios.squish.registry.block.SquishBlocks;
 
 //? if >1.20.4 {
 /*import net.minecraft.registry.RegistryWrapper;
@@ -33,7 +31,7 @@ public class MeltedSugarBlockEntity extends BlockEntity {
 
         be.age++;
         if (be.age >= HARDEN_TICKS) {
-            world.setBlockState(pos, RegistryHelper.HARDENED_SUGAR_BLOCK.getDefaultState(), 3);
+            world.setBlockState(pos, SquishBlocks.HARDENED_SUGAR_BLOCK.getDefaultState(), 3);
             world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_PLACE, SoundCategory.BLOCKS, 0.8f, 1.2f);
         }
     }

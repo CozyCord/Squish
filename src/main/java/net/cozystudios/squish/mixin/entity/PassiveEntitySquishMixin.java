@@ -3,6 +3,7 @@ package net.cozystudios.squish.mixin.entity;
 import net.cozystudios.squish.util.Squishable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.passive.MerchantEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -39,6 +40,10 @@ public abstract class PassiveEntitySquishMixin extends LivingEntity implements S
         }
         if (squish$permaBaby) {
             this.breedingAge = -24000;
+            if (!this.getWorld().isClient && ((Object) this instanceof MerchantEntity || !this.isBaby())) {
+                this.squish$permaBaby = false;
+                this.setBreedingAge(0);
+            }
         }
     }
 

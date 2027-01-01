@@ -51,6 +51,11 @@ public abstract class SquidEntitySquishMixin extends WaterCreatureEntity impleme
     }
 
     @Override
+    public boolean squish$isSquishData(TrackedData<?> data) {
+        return SQUISH_PERMA_BABY.equals(data);
+    }
+
+    @Override
     public boolean squish$isSquished() {
         return this.dataTracker.get(SQUISH_PERMA_BABY);
     }

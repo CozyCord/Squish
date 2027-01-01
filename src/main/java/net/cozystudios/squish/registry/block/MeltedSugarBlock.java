@@ -164,6 +164,7 @@ public class MeltedSugarBlock extends BlockWithEntity {
             world.playSound(null, pos, SoundEvents.ITEM_AXE_SCRAPE, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!world.isClient) {
                 spawnWaxParticles((ServerWorld) world, pos);
+                stack.damage(1, player, user -> user.sendToolBreakStatus(hand));
             }
             return ActionResult.SUCCESS;
         }
@@ -191,6 +192,7 @@ public class MeltedSugarBlock extends BlockWithEntity {
             world.playSound(null, pos, SoundEvents.ITEM_AXE_SCRAPE, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!world.isClient) {
                 spawnWaxParticles((ServerWorld) world, pos);
+                stack.damage(1, player, net.minecraft.entity.EquipmentSlot.MAINHAND);
             }
             return ActionResult.SUCCESS;
         }
